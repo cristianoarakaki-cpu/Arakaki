@@ -29,6 +29,11 @@ final class MixMp3 {
     }
 
     void pcm(short[] data, int count, int rate, int channels) throws IOException {
+        if (rate == RATE && channels == 2 && previous.length == 0 && tail.length == 0) {
+            finish();
+            sink.write(data, count / 2);
+            return;
+        }
         for (int offset = 0; offset < count; offset += channels) {
             short nextLeft = data[offset], nextRight = data[offset + channels - 1];
             if (hasSample) {
@@ -57,7 +62,10 @@ final class MixMp3 {
     }
 
     void finish() throws IOException {
-        if (used > 0) sink.write(block, used / 2);
+        if (used > 0) {
+            sink.write(block, used / 2);
+            used = 0;
+        }
     }
 
     private short interpolate(short from, short to, long distance) {
