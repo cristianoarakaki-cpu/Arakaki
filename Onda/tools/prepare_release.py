@@ -31,9 +31,9 @@ manifest = {
 (output / 'onda-player-update.json').write_text(json.dumps(manifest, indent=2) + '\n')
 shutil.copyfile(root / 'tools/recover_legacy_backup.py', output / 'Recuperar-backup-Onda.py')
 shutil.copyfile(root / 'tools/RECUPERAR-BACKUP-LEIA-ME.txt', output / 'RECUPERAR-BACKUP-LEIA-ME.txt')
-(output / 'notes.md').write_text(f"""Onda Novo {version_name} — Menos trabalho durante a reprodução
+(output / 'notes.md').write_text(f"""Onda Novo {version_name} — Compartilhe uma coletânea como MP3 temporário
 
-O destaque de faixa passou a ser atualizado nas transições e nos eventos do tocador. Os controles evitam redesenhar valores iguais e a gravação periódica da posição fica restrita a músicas do celular e áudio do YouTube. Rádio, vídeo e conversões mantêm seus fluxos de reprodução e processamento.
+Na tela Montar MP3 único, ative Compartilhar como arquivo temporário para enviar pelo Android. O resultado fica no cache e os arquivos temporários antigos são removidos ao voltar à tela após 24 horas. Para guardar o MP3 no destino escolhido, deixe a opção desligada.
 
 Pacote e assinatura permanentes do Onda Novo preservados; atualize sem desinstalar. Recursos anteriores mantidos. Licenças: aplicativo GPLv3+; llama.cpp e Whisper.cpp MIT; NewPipe GPLv3+; LAME GPLv2+; LibVLC LGPL2.1+; PDFBox Android Apache2.0. Fontes acompanham a release; demais avisos no app. Sem garantia. Pacote `{package_name}`, código {version_code}.
 """)

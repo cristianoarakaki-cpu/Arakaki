@@ -33,7 +33,8 @@ public final class MixMp3Activity extends Activity {
     private boolean busy;
     private TextView status;
     private Button add, chapters, export;
-    private Switch fade;
+    private Switch fade, temporaryOnly;
+    private static final long TEMPORARY_AGE_MS = 24L * 60 * 60 * 1000;
     private ListView list;
     private volatile File prepared;
 
@@ -85,6 +86,14 @@ public final class MixMp3Activity extends Activity {
         fade.setTextColor(Ui.TEXT);
         fade.setMinHeight(Ui.dp(this, 48));
         root.addView(fade);
+        temporaryOnly = new Switch(this);
+        temporaryOnly.setText("Compartilhar como arquivo temporário");
+        temporaryOnly.setTextColor(Ui.TEXT);
+        temporaryOnly.setMinHeight(Ui.dp(this, 48));
+        temporaryOnly.setChecked(state != null && state.getBoolean("temporaryOnly"));
+        temporaryOnly.setOnCheckedChangeListener((button, checked) -> updateButtons());
+        root.addView(temporaryOnly);
+        worker.execute(this::cleanTemporaryShares);
         export = Ui.button(this, "Gerar MP3 único", view -> {
             if (busy) {
                 cancelled = true;
@@ -231,8 +240,9 @@ public final class MixMp3Activity extends Activity {
         add.setEnabled(!busy);
         chapters.setEnabled(!busy);
         fade.setEnabled(!busy);
+        temporaryOnly.setEnabled(!busy);
         export.setEnabled(busy || tracks.size() >= 2);
-        export.setText(busy ? "Cancelar" : "Gerar MP3 único");
+        export.setText(busy ? "Cancelar" : temporaryOnly.isChecked() ? "Gerar e compartilhar" : "Gerar MP3 único");
     }
 
     private void check() throws InterruptedIOException {
@@ -243,12 +253,17 @@ public final class MixMp3Activity extends Activity {
         discardPrepared();
         List<Track> selection = new ArrayList<>(tracks);
         boolean transition = fade.isChecked();
+        boolean shareOnly = temporaryOnly.isChecked();
         int bitrate = Mp3Quality.get(this);
         setBusy(true, "Preparando conversão…");
         worker.execute(() -> {
             File temporary = null;
             try {
-                temporary = File.createTempFile("onda-mix-", ".mp3", getCacheDir());
+                if (shareOnly) {
+                    File directory = new File(getCacheDir(), "shares/mix-" + java.util.UUID.randomUUID());
+                    if (!directory.mkdirs()) throw new IOException("Não foi possível preparar o arquivo temporário.");
+                    temporary = new File(directory, "Coletânea do Onda.mp3");
+                } else temporary = File.createTempFile("onda-mix-", ".mp3", getCacheDir());
                 try (OutputStream output = new BufferedOutputStream(new FileOutputStream(temporary));
                      Mp3Converter.Encoder encoder = new Mp3Converter.Encoder(output, MixMp3.RATE, 2, bitrate)) {
                     MixMp3 mix = new MixMp3((buffer, frames) -> { check(); encoder.write(buffer, frames); });
@@ -285,8 +300,12 @@ public final class MixMp3Activity extends Activity {
                 temporary = null;
                 runOnUiThread(() -> {
                     if (cancelled || isDestroyed() || isFinishing()) {
-                        complete.delete();
+                        deleteResult(complete, shareOnly);
                         if (!isDestroyed() && !isFinishing()) setBusy(false, "Conversão cancelada.");
+                        return;
+                    }
+                    if (shareOnly) {
+                        shareTemporary(complete);
                         return;
                     }
                     prepared = complete;
@@ -300,8 +319,42 @@ public final class MixMp3Activity extends Activity {
                     }
                 });
             } catch (IOException | RuntimeException error) { report(error); }
-            finally { if (temporary != null) temporary.delete(); }
+            finally { if (temporary != null) deleteResult(temporary, shareOnly); }
         });
+    }
+
+    private void shareTemporary(File file) {
+        try {
+            Uri uri = androidx.core.content.FileProvider.getUriForFile(this, getPackageName() + ".share", file);
+            ArrayList<Uri> files = new ArrayList<>();
+            files.add(uri);
+            Intent send = ChapterSharing.send(files);
+            startActivity(Intent.createChooser(send, "Compartilhar MP3 temporário"));
+            setBusy(false, "MP3 preparado no cache. O Onda remove cópias antigas ao voltar a esta tela.");
+        } catch (RuntimeException error) {
+            deleteResult(file, true);
+            setBusy(false, DownloadFailure.describe("Compartilhar MP3", error));
+        }
+    }
+
+    private void cleanTemporaryShares() {
+        File directory = new File(getCacheDir(), "shares");
+        long cutoff = System.currentTimeMillis() - TEMPORARY_AGE_MS;
+        File[] expired = directory.listFiles(entry -> entry.isDirectory()
+                && entry.getName().startsWith("mix-") && entry.lastModified() < cutoff);
+        if (expired != null) for (File entry : expired) {
+            deleteResult(new File(entry, "Coletânea do Onda.mp3"), true);
+        }
+    }
+
+    private static void deleteResult(File file, boolean shareOnly) {
+        file.delete();
+        if (shareOnly) file.getParentFile().delete();
+    }
+
+    @Override protected void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);
+        state.putBoolean("temporaryOnly", temporaryOnly.isChecked());
     }
 
     private void copy(Uri target) {
