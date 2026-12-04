@@ -31,11 +31,11 @@ manifest = {
 (output / 'onda-player-update.json').write_text(json.dumps(manifest, indent=2) + '\n')
 shutil.copyfile(root / 'tools/recover_legacy_backup.py', output / 'Recuperar-backup-Onda.py')
 shutil.copyfile(root / 'tools/RECUPERAR-BACKUP-LEIA-ME.txt', output / 'RECUPERAR-BACKUP-LEIA-ME.txt')
-(output / 'notes.md').write_text(f"""Onda Novo {version_name} — Repetição e MP3 no player de vídeo
+(output / 'notes.md').write_text(f"""Onda {version_name} — Faixas favoritas
 
-No menu do vídeo aberto, escolha Repetir vídeo para recomeçar ao chegar ao fim, ou Converter vídeo para MP3 para abrir o conversor com o arquivo atual selecionado.
+Na tela Faixas da coletânea, toque no coração para guardar um trecho. Em Faixas favoritas, é possível renomear, selecionar para ouvir, compartilhar como MP3s separados ou montar um MP3 único. O nome exibido no Android agora é Onda.
 
-Pacote e assinatura permanentes do Onda Novo preservados; atualize sem desinstalar. Recursos anteriores mantidos. Licenças: aplicativo GPLv3+; llama.cpp e Whisper.cpp MIT; NewPipe GPLv3+; LAME GPLv2+; LibVLC LGPL2.1+; PDFBox Android Apache2.0. Fontes acompanham a release; demais avisos no app. Sem garantia. Pacote `{package_name}`, código {version_code}.
+Pacote e assinatura permanentes do Onda preservados; atualize sem desinstalar. Recursos anteriores mantidos. Licenças: aplicativo GPLv3+; llama.cpp e Whisper.cpp MIT; NewPipe GPLv3+; LAME GPLv2+; LibVLC LGPL2.1+; PDFBox Android Apache2.0. Fontes acompanham a release; demais avisos no app. Sem garantia. Pacote `{package_name}`, código {version_code}.
 """)
 
 with open(os.environ['GITHUB_OUTPUT'], 'a') as file:

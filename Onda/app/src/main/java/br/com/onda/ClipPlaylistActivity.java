@@ -41,6 +41,8 @@ public final class ClipPlaylistActivity extends Activity {
     private static final String KEY = "lists";
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private JSONArray playlists;
+    private boolean favorites;
+    private final ChapterSharing sharing = new ChapterSharing(this);
     private int selected, request;
     private ExoPlayer player;
     private TextView status;
@@ -89,11 +91,16 @@ public final class ClipPlaylistActivity extends Activity {
     private interface NameAction { void accept(String name); }
 
     private static void nameDialog(Activity context, NameAction action) {
+        nameDialog(context,action,"Nova playlist","");
+    }
+
+    private static void nameDialog(Activity context, NameAction action, String title, String value) {
         EditText input = new EditText(context);
-        input.setHint("Nome da playlist");
+        input.setHint("Nome");
+        input.setText(value);
         input.setSingleLine(true);
         input.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(80)});
-        AlertDialog dialog = new AlertDialog.Builder(context).setTitle("Nova playlist")
+        AlertDialog dialog = new AlertDialog.Builder(context).setTitle(title)
                 .setView(input).setPositiveButton("Salvar", null).setNegativeButton("Cancelar", null).show();
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String name = input.getText().toString().trim();
@@ -113,7 +120,9 @@ public final class ClipPlaylistActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        try { playlists = read(this); }
+        favorites = getIntent().getBooleanExtra("chapter_favorites", false);
+        try { playlists = favorites ? new JSONArray().put(new JSONObject().put("name","Faixas favoritas")
+                .put("clips",ChapterFavorites.read(this))) : read(this); }
         catch (JSONException error) { storageError(this); finish(); return; }
         selected = Math.max(0, Math.min(playlists.length() - 1,
                 state == null ? getIntent().getIntExtra("playlist", 0) : state.getInt("playlist")));
@@ -132,10 +141,10 @@ public final class ClipPlaylistActivity extends Activity {
         Button back = Ui.button(this, "‹", v -> finish());
         back.setContentDescription("Voltar");
         header.addView(back, new LinearLayout.LayoutParams(Ui.dp(this, 48), -2));
-        header.addView(Ui.text(this, "Playlists de trechos", 21, Ui.TEXT), new LinearLayout.LayoutParams(0, -2, 1));
+        header.addView(Ui.text(this, favorites ? "Faixas favoritas" : "Playlists de trechos", 21, Ui.TEXT), new LinearLayout.LayoutParams(0, -2, 1));
         root.addView(header);
         select = Ui.button(this, "Escolher playlist", v -> choosePlaylist());
-        root.addView(select);
+        if (!favorites) root.addView(select);
         video = new FrameLayout(this);
         video.setBackgroundColor(android.graphics.Color.BLACK);
         texture = new TextureView(this);
@@ -156,9 +165,34 @@ public final class ClipPlaylistActivity extends Activity {
                 status.setText("Escolha uma playlist com pelo menos dois trechos.");
                 return;
             }
-            startActivity(new android.content.Intent(this, MixMp3Activity.class).putExtra("clips", clips().toString()));
+            startActivity(new android.content.Intent(this, MixMp3Activity.class).putExtra("clips", clips().toString()).putExtra("choose_clips", favorites));
         }));
+        if (favorites) root.addView(Ui.button(this, "Selecionar favoritas", v -> selectFavorites()));
         render();
+    }
+
+    private void selectFavorites() {
+        JSONArray clips = clips();
+        if (clips.length() == 0) return;
+        String[] labels = new String[clips.length()];
+        boolean[] checked = new boolean[clips.length()];
+        for (int i=0; i<labels.length; i++) labels[i]=clips.optJSONObject(i).optString("label");
+        new AlertDialog.Builder(this).setTitle("Marque as faixas")
+                .setMultiChoiceItems(labels, checked, (d,i,on)->checked[i]=on)
+                .setNegativeButton("Cancelar", null).setNeutralButton("Compartilhar", (d,w)-> {
+                    JSONArray selection = selectedFavorites(clips,checked);
+                    if(selection.length()>0) sharing.shareClips(selection);
+                }).setPositiveButton("Ouvir", (d,w)-> {
+                    JSONArray selection = selectedFavorites(clips,checked);
+                    if(selection.length()>0) startPlayback(selection,0);
+                }).show();
+    }
+
+    private JSONArray selectedFavorites(JSONArray clips, boolean[] checked) {
+        JSONArray selection=new JSONArray();
+        for(int i=0;i<checked.length;i++) if(checked[i]) selection.put(clips.optJSONObject(i));
+        if(selection.length()==0) status.setText("Marque pelo menos uma faixa.");
+        return selection;
     }
 
     private JSONArray clips() {
@@ -209,11 +243,20 @@ public final class ClipPlaylistActivity extends Activity {
         choices.add("Tocar a partir daqui"); destinations.add(index);
         if (index > 0) { choices.add("Mover para cima"); destinations.add(index - 1); }
         if (index + 1 < clips.length()) { choices.add("Mover para baixo"); destinations.add(index + 1); }
-        choices.add("Remover da playlist"); destinations.add(-1);
+        if (favorites) { choices.add("Renomear favorita"); destinations.add(-2); }
+        choices.add(favorites ? "Remover dos favoritos" : "Remover da playlist"); destinations.add(-1);
         new AlertDialog.Builder(this).setTitle("Trecho").setItems(choices.toArray(new String[0]), (d, option) -> {
             if (option == 0) { startPlayback(index); return; }
             stop();
             int destination = destinations.get(option);
+            if(destination == -2) {
+                JSONObject clip=clips.optJSONObject(index);
+                nameDialog(this, value -> {
+                    try { clip.put("label",value); ChapterFavorites.save(this,clips); render(); }
+                    catch(JSONException error){storageError(this);}
+                }, "Renomear favorita", clip.optString("label"));
+                return;
+            }
             try {
                 if (destination < 0) clips.remove(index);
                 else {
@@ -221,7 +264,7 @@ public final class ClipPlaylistActivity extends Activity {
                     clips.put(destination, clips.get(index));
                     clips.put(index, replaced);
                 }
-                save(this, playlists);
+                if (favorites) ChapterFavorites.save(this, clips); else save(this, playlists);
                 render();
             } catch (JSONException error) { storageError(this); }
         }).setNegativeButton("Cancelar", null).show();
@@ -234,8 +277,11 @@ public final class ClipPlaylistActivity extends Activity {
     }
 
     private void startPlayback(int first) {
+        startPlayback(clips(),first);
+    }
+
+    private void startPlayback(JSONArray clips,int first) {
         stop();
-        JSONArray clips = clips();
         List<JSONObject> snapshot = new ArrayList<>();
         for (int i = first; i < clips.length(); i++) snapshot.add(clips.optJSONObject(i));
         int token = request;
@@ -348,6 +394,7 @@ public final class ClipPlaylistActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        sharing.close();
         worker.shutdownNow();
         super.onDestroy();
     }

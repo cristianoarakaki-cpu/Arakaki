@@ -13,6 +13,10 @@ import android.widget.Toast;
 
 import androidx.core.content.FileProvider;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.json.JSONException;
+
 import java.io.File;
 import java.io.IOException;
 import java.io.InterruptedIOException;
@@ -55,12 +59,25 @@ final class ChapterSharing {
     }
 
     private void name(Uri source, String stamp, AudioChapterStore.Data data, int[] indices) {
+        JSONArray clips = new JSONArray();
+        try {
+            for (int index : indices) {
+                long end = index + 1 < data.chapters.size() ? data.chapters.get(index + 1).start : data.duration;
+                clips.put(new JSONObject().put("uri",source.toString()).put("stamp",stamp)
+                        .put("start",data.chapters.get(index).start).put("end",end)
+                        .put("label",AudioChapterStore.label(data,index)));
+            }
+            shareClips(clips);
+        } catch (JSONException error) { notifyError(error); }
+    }
+
+    void shareClips(JSONArray clips) {
         LinearLayout fields = new LinearLayout(screen);
         fields.setOrientation(LinearLayout.VERTICAL);
         fields.setPadding(Ui.dp(screen, 16), 0, Ui.dp(screen, 16), 0);
-        EditText[] inputs = new EditText[indices.length];
-        for (int i = 0; i < indices.length; i++) {
-            String label = AudioChapterStore.label(data, indices[i]);
+        EditText[] inputs = new EditText[clips.length()];
+        for (int i = 0; i < clips.length(); i++) {
+            String label = clips.optJSONObject(i).optString("label");
             fields.addView(Ui.text(screen, label, 14, Ui.TEXT));
             EditText input = new EditText(screen);
             input.setSingleLine(true);
@@ -89,11 +106,11 @@ final class ChapterSharing {
                 names[i] = candidate + ".mp3";
             }
             naming.dismiss();
-            prepare(source, stamp, data, indices, names);
+            prepare(clips, names);
         });
     }
 
-    private void prepare(Uri source, String stamp, AudioChapterStore.Data data, int[] indices, String[] names) {
+    private void prepare(JSONArray clips, String[] names) {
         AtomicBoolean cancelled = new AtomicBoolean();
         cancellation = cancelled;
         AlertDialog progress = new AlertDialog.Builder(screen).setTitle("Preparar compartilhamento")
@@ -111,16 +128,17 @@ final class ChapterSharing {
                         && System.currentTimeMillis() - file.lastModified() > 86400000L);
                 if (expired != null) for (File old : expired) delete(old);
                 if (!folder.mkdirs()) throw new IOException("Não foi possível criar os arquivos temporários.");
-                verify(source, stamp);
-                for (int i = 0; i < indices.length; i++) {
+                for (int i = 0; i < clips.length(); i++) {
                     if (cancelled.get()) throw new InterruptedIOException();
-                    int index = indices[i];
-                    long start = data.chapters.get(index).start;
-                    long end = index + 1 < data.chapters.size() ? data.chapters.get(index + 1).start : data.duration;
+                    JSONObject clip=clips.optJSONObject(i);
+                    Uri source=Uri.parse(clip.optString("uri"));
+                    String stamp=clip.optString("stamp");
+                    long start=clip.optLong("start"), end=clip.optLong("end");
+                    verify(source,stamp);
                     DownloadStorage.check(base, (end - start) * bitrate / 8 + 65536);
                     int step = i + 1;
                     screen.runOnUiThread(() -> {
-                        if (progress.isShowing()) progress.setMessage("Preparando faixa " + step + " de " + indices.length);
+                        if (progress.isShowing()) progress.setMessage("Preparando faixa " + step + " de " + clips.length());
                     });
                     File output = new File(folder, names[i]);
                     try (MediaInput.Direct media = MediaInput.open(screen, source)) {
@@ -132,9 +150,9 @@ final class ChapterSharing {
                             public void progress(long at, long total) {}
                         });
                     }
+                    verify(source,stamp);
                     files.add(FileProvider.getUriForFile(screen, screen.getPackageName() + ".share", output));
                 }
-                verify(source, stamp);
                 screen.runOnUiThread(() -> {
                     progress.dismiss();
                     if (cancelled.get() || screen.isFinishing() || screen.isDestroyed()) {
