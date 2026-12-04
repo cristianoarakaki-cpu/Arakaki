@@ -289,3 +289,5 @@ jobs:
           with zipfile.ZipFile(io.BytesIO(data)) as z:assert z.testzip() is None
           print('CHAPTER_PUBLIC_PROOF='+json.dumps(dict(packageName='br.com.onda.player',signaturePreserved=True,chaptersVerified=True,version='0.96.0',bytes=len(data),sha256=manifest['sha256'],publicDownloadVerified=True)))
           PYPUBLIC
+
+# Validate the original chapter menu position alongside the favorite button.
