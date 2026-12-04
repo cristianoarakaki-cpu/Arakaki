@@ -16,7 +16,7 @@ public class PlaybackService extends MediaSessionService {
     private final ExecutorService resumeWorker=Executors.newSingleThreadExecutor();
     private boolean restoring=true,destroyed,youtubeSession,chapterUpdating;
     private String savedQueue="[]";private final ShelfCheckpoint shelfCheckpoint=new ShelfCheckpoint();
-    private final Runnable checkpoint=new Runnable(){public void run(){if(!needsCheckpoint())return;saveResume(false);if(needsCheckpoint())timer.postDelayed(this,15000);}};
+    private final Runnable checkpoint=new Runnable(){public void run(){if(!needsCheckpoint())return;saveResume(false);if(needsCheckpoint())timer.postDelayed(this,checkpointInterval());}};
     private DjSession personalDj;private long historyDuration;private boolean completed;
     private final TrackSleep trackSleep=new TrackSleep();
     private final SpeechProcessor speech=new SpeechProcessor();
@@ -56,7 +56,7 @@ public class PlaybackService extends MediaSessionService {
                 if(e.contains(Player.EVENT_IS_PLAYING_CHANGED)&&p.isPlaying())VideoBackgroundService.stopForMusic(PlaybackService.this);
                 if(e.contains(Player.EVENT_IS_PLAYING_CHANGED)||e.contains(Player.EVENT_MEDIA_ITEM_TRANSITION)){
                     timer.removeCallbacks(checkpoint);
-                    if(needsCheckpoint())timer.postDelayed(checkpoint,15000);
+                    if(needsCheckpoint())timer.postDelayed(checkpoint,checkpointInterval());
                 }
                 if(e.contains(Player.EVENT_IS_PLAYING_CHANGED)){soundRoutes.refresh();sound.playing(p.isPlaying());float value=sound.headroom();if(value!=baseVolume){baseVolume=value;cancelFade(true);}}
                 if(e.contains(Player.EVENT_MEDIA_ITEM_TRANSITION)||e.contains(Player.EVENT_IS_PLAYING_CHANGED)||e.contains(Player.EVENT_PLAYBACK_STATE_CHANGED)){updateListening();}
@@ -104,6 +104,10 @@ public class PlaybackService extends MediaSessionService {
         }).build();
         restoreResume();
     }
+    private long checkpointInterval(){
+        return OndaApplication.userVisible(this) ? 15_000L : 60_000L;
+    }
+
     private boolean needsCheckpoint(){
         if(player==null||!player.isPlaying())return false;
         MediaItem item=player.getCurrentMediaItem();
