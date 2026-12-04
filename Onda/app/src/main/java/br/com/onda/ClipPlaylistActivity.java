@@ -42,6 +42,54 @@ public final class ClipPlaylistActivity extends Activity {
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private JSONArray playlists;
     private boolean favorites;
+    private static final String FAVORITE_ID = "favorite-chapter:";
+    private com.google.common.util.concurrent.ListenableFuture<androidx.media3.session.MediaController> connection;
+    private androidx.media3.session.MediaController music;
+    private final Player.Listener favoriteEvents = new Player.Listener() {
+        @Override public void onEvents(Player player, Player.Events events) { refreshFavoriteTransport(); }
+    };
+
+    private boolean playingFavorites() {
+        MediaItem current = music == null ? null : music.getCurrentMediaItem();
+        return current != null && current.mediaId.startsWith(FAVORITE_ID)
+                && music.getPlaybackState() != Player.STATE_ENDED;
+    }
+
+    private void refreshFavoriteTransport() {
+        if (!favorites || transport == null) return;
+        boolean active = playingFavorites();
+        transport.setText(active ? (music.getPlayWhenReady() ? "Pausar" : "Continuar") : "Tocar favoritas");
+    }
+
+    private void connectFavorites() {
+        connection = new androidx.media3.session.MediaController.Builder(this,
+                new androidx.media3.session.SessionToken(this,
+                        new android.content.ComponentName(this, PlaybackService.class))).buildAsync();
+        connection.addListener(() -> {
+            if (isDestroyed()) return;
+            try {
+                music = connection.get();
+                music.addListener(favoriteEvents);
+                refreshFavoriteTransport();
+            } catch (Exception error) {
+                status.setText("Não foi possível conectar ao tocador.");
+            }
+        }, androidx.core.content.ContextCompat.getMainExecutor(this));
+    }
+
+    private void playFavorites(List<MediaItem> items, int skipped) {
+        if (music == null) {
+            status.setText("Aguarde a conexão com o tocador e tente novamente.");
+            return;
+        }
+        music.pause();
+        music.setShuffleModeEnabled(false);
+        music.setRepeatMode(Player.REPEAT_MODE_OFF);
+        music.setMediaItems(items);
+        music.prepare();
+        music.play();
+        status.setText(skipped == 0 ? "Tocando favoritas" : "Tocando favoritas • indisponíveis: " + skipped);
+    }
     private final ChapterSharing sharing = new ChapterSharing(this);
     private int selected, request;
     private ExoPlayer player;
@@ -169,6 +217,7 @@ public final class ClipPlaylistActivity extends Activity {
         }));
         if (favorites) root.addView(Ui.button(this, "Selecionar favoritas", v -> selectFavorites()));
         render();
+        if (favorites) connectFavorites();
     }
 
     private void selectFavorites() {
@@ -221,6 +270,7 @@ public final class ClipPlaylistActivity extends Activity {
             }
         });
         transport.setEnabled(clips.length() > 0);
+        refreshFavoriteTransport();
         status.setText(clips.length() == 0 ? "Adicione uma marcação de áudio ou vídeo pela Memória Multimídia."
                 : clips.length() + (clips.length() == 1 ? " trecho" : " trechos"));
     }
@@ -271,6 +321,11 @@ public final class ClipPlaylistActivity extends Activity {
     }
 
     private void toggle() {
+        if (favorites && playingFavorites()) {
+            if (music.getPlayWhenReady()) music.pause();
+            else music.play();
+            return;
+        }
         if (player == null) startPlayback(0);
         else if (player.getPlayWhenReady()) player.pause();
         else player.play();
@@ -293,7 +348,11 @@ public final class ClipPlaylistActivity extends Activity {
                 Uri uri = Uri.parse(clip.optString("uri"));
                 try (android.content.res.AssetFileDescriptor input = getContentResolver().openAssetFileDescriptor(uri, "r")) {
                     if (input == null || !clip.optString("stamp").equals(AudioChapterStore.stamp(this, uri))) continue;
-                    items.add(item(uri, clip.optLong("start"), clip.optLong("end")));
+                    MediaItem entry = item(uri, clip.optLong("start"), clip.optLong("end"));
+                    if (favorites) entry = entry.buildUpon().setMediaId(FAVORITE_ID + items.size())
+                            .setMediaMetadata(new androidx.media3.common.MediaMetadata.Builder()
+                                    .setTitle(clip.optString("label")).build()).build();
+                    items.add(entry);
                 } catch (java.io.IOException | RuntimeException inaccessible) {
                     // The file can have been removed since the marking was saved.
                 }
@@ -302,7 +361,8 @@ public final class ClipPlaylistActivity extends Activity {
                 if (request != token || isDestroyed()) return;
                 transport.setEnabled(true);
                 if (items.isEmpty()) { status.setText("Os arquivos mudaram ou perderam acesso."); return; }
-                play(items, snapshot.size() - items.size());
+                if (favorites) playFavorites(items, snapshot.size() - items.size());
+                else play(items, snapshot.size() - items.size());
             });
         });
     }
@@ -390,10 +450,13 @@ public final class ClipPlaylistActivity extends Activity {
     @Override protected void onStop() {
         stop();
         if (transport != null) render();
+        refreshFavoriteTransport();
         super.onStop();
     }
 
     @Override protected void onDestroy() {
+        if (music != null) music.removeListener(favoriteEvents);
+        if (connection != null) androidx.media3.session.MediaController.releaseFuture(connection);
         sharing.close();
         worker.shutdownNow();
         super.onDestroy();
