@@ -33,7 +33,7 @@ shutil.copyfile(root / 'tools/recover_legacy_backup.py', output / 'Recuperar-bac
 shutil.copyfile(root / 'tools/RECUPERAR-BACKUP-LEIA-ME.txt', output / 'RECUPERAR-BACKUP-LEIA-ME.txt')
 (output / 'notes.md').write_text(f"""Onda {version_name} — Coleções da Memória Multimídia
 
-Na tela principal, use Buscar na memória. Em um resultado, toque em Guardar na coleção para reunir trechos de áudio, vídeo e páginas de PDF. Abra as coleções pelo menu da Memória Multimídia. Elas guardam referências e anotações no celular.
+Na tela principal, toque em Atalhos e escolha Buscar na memória. Em um resultado, toque em Guardar na coleção para reunir trechos de áudio, vídeo e páginas de PDF. Abra as coleções pelo menu da Memória Multimídia. Elas guardam referências e anotações no celular.
 
 Pacote e assinatura permanentes do Onda preservados; atualize sem desinstalar. Recursos anteriores mantidos. Licenças: aplicativo GPLv3+; llama.cpp e Whisper.cpp MIT; NewPipe GPLv3+; LAME GPLv2+; LibVLC LGPL2.1+; PDFBox Android Apache2.0. Fontes acompanham a release; demais avisos no app. Sem garantia. Pacote `{package_name}`, código {version_code}.
 """)

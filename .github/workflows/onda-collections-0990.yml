@@ -293,3 +293,4 @@ jobs:
 # Validate the original chapter menu position alongside the favorite button.
 
 # Validate collection integration with the existing Android screens.
+# Keep the library height intact when exposing memory search.
