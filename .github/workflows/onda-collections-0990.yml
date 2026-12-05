@@ -291,3 +291,5 @@ jobs:
           PYPUBLIC
 
 # Validate the original chapter menu position alongside the favorite button.
+
+# Validate collection integration with the existing Android screens.

@@ -8,6 +8,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+@androidx.media3.common.util.UnstableApi
 final class MemoryCollections {
     private final MemoryActivity activity;
 
