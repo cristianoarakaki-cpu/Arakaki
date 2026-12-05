@@ -32,7 +32,13 @@ final class Ui {
     static RippleDrawable ripple(Context c,Drawable content,int radius){return new RippleDrawable(ColorStateList.valueOf(0x22000000|(CYAN&0xFFFFFF)),content,shape(c,Color.WHITE,0,radius));}
     static void background(View v){v.setPadding(dp(v.getContext(),20),dp(v.getContext(),12),dp(v.getContext(),20),dp(v.getContext(),12));bind(v,w->w.setBackground(CLEAN?new ColorDrawable(BG):gradient(w.getContext(),BG,palette.end,0)));}
     static void card(View v,boolean active){bind(v,w->{Context c=w.getContext();w.setBackground(ripple(c,CLEAN?shape(c,active?selectedFill():SURFACE,active?(0x55000000|(CYAN&0xFFFFFF)):0,14):face(c,active?(palette==AppearancePalette.ALL[0]?0xFF142A3A:selectedFill()):SURFACE,active?(0x88000000|(CYAN&0xFFFFFF)):BORDER,18),18));});}
-    static void playerCard(View v){bind(v,w->{Context c=w.getContext();if(CLEAN){w.setBackground(shape(c,SURFACE,0,20));return;}if(palette.variant>0||VIVID){w.setBackground(face(c,AppearancePalette.blend(SURFACE,VIOLET,.08f),BORDER,24));return;}boolean original=palette==AppearancePalette.ALL[0];GradientDrawable d=gradient(c,original?0xFF152637:AppearancePalette.blend(SURFACE,CYAN,.09f),original?0xFF1B1832:AppearancePalette.blend(SURFACE,VIOLET,.09f),24);d.setStroke(dp(c,1),original?0xFF354D65:BORDER);w.setBackground(d);});}
+    static void playerCard(View v){bind(v,w->{Context c=w.getContext();if(CLEAN){
+            GradientDrawable panel=gradient(c,AppearancePalette.blend(SURFACE,CYAN,.045f),
+                    AppearancePalette.blend(SURFACE,VIOLET,.055f),20);
+            panel.setStroke(dp(c,1),AppearancePalette.blend(SURFACE,BORDER,.65f));
+            w.setBackground(panel);
+            return;
+        }if(palette.variant>0||VIVID){w.setBackground(face(c,AppearancePalette.blend(SURFACE,VIOLET,.08f),BORDER,24));return;}boolean original=palette==AppearancePalette.ALL[0];GradientDrawable d=gradient(c,original?0xFF152637:AppearancePalette.blend(SURFACE,CYAN,.09f),original?0xFF1B1832:AppearancePalette.blend(SURFACE,VIOLET,.09f),24);d.setStroke(dp(c,1),original?0xFF354D65:BORDER);w.setBackground(d);});}
     static TextView text(Context c,String value,int size,int color){TextView t=new TextView(c);t.setText(value);t.setTextSize(size);t.setTextColor(color);t.setFontFeatureSettings("kern");t.setIncludeFontPadding(false);return t;}
     static void bold(TextView v){v.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));}
     static TextView eyebrow(Context c,String value){TextView t=text(c,value,10,CYAN);t.setLetterSpacing(.16f);bold(t);return t;}
