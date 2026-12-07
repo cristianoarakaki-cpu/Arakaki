@@ -31,9 +31,9 @@ manifest = {
 (output / 'onda-player-update.json').write_text(json.dumps(manifest, indent=2) + '\n')
 shutil.copyfile(root / 'tools/recover_legacy_backup.py', output / 'Recuperar-backup-Onda.py')
 shutil.copyfile(root / 'tools/RECUPERAR-BACKUP-LEIA-ME.txt', output / 'RECUPERAR-BACKUP-LEIA-ME.txt')
-(output / 'notes.md').write_text(f"""Onda {version_name} — Identidade visual renovada
+(output / 'notes.md').write_text(f"""Onda {version_name} — Vídeos para WhatsApp Status
 
-O tema Onda Original agora usa azul noite, ciano e superfícies discretas. O cartão do tocador ganha profundidade com um degradê estático e uma borda fina. As telas de música e vídeo trazem títulos mais claros, e as outras aparências continuam disponíveis no menu.
+Abra um vídeo no Onda e escolha Dividir para Status no menu. O padrão gera MP4s numerados de até 30 segundos. Também há opções de 15 e 60 segundos. Compartilhe as partes uma por vez e escolha Meu status no WhatsApp. As partes ficam temporariamente no cache.
 
 Pacote e assinatura permanentes do Onda preservados; atualize sem desinstalar. Recursos anteriores mantidos. Licenças: aplicativo GPLv3+; llama.cpp e Whisper.cpp MIT; NewPipe GPLv3+; LAME GPLv2+; LibVLC LGPL2.1+; PDFBox Android Apache2.0. Fontes acompanham a release; demais avisos no app. Sem garantia. Pacote `{package_name}`, código {version_code}.
 """)
