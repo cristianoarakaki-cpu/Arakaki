@@ -31,9 +31,9 @@ manifest = {
 (output / 'onda-player-update.json').write_text(json.dumps(manifest, indent=2) + '\n')
 shutil.copyfile(root / 'tools/recover_legacy_backup.py', output / 'Recuperar-backup-Onda.py')
 shutil.copyfile(root / 'tools/RECUPERAR-BACKUP-LEIA-ME.txt', output / 'RECUPERAR-BACKUP-LEIA-ME.txt')
-(output / 'notes.md').write_text(f"""Onda {version_name} — Opções quando o TikTok não disponibiliza o vídeo
+(output / 'notes.md').write_text(f"""Onda {version_name} — Divisões em coletâneas sem pausas
 
-Se a análise de um link do TikTok falhar, use Abrir no TikTok ou Abrir vídeo salvo para Status. Se o TikTok oferecer a opção de salvar, selecione o vídeo local para gerar partes no Onda.
+Na tela Faixas da coletânea, escolha Detecção → Sem pausas e reanalise. O Onda considera mudanças persistentes no som para sugerir divisões mesmo quando duas músicas emendam. Confira os limites antes de exportar ou compartilhar.
 
 Pacote e assinatura permanentes do Onda preservados; atualize sem desinstalar. Recursos anteriores mantidos. Licenças: aplicativo GPLv3+; llama.cpp e Whisper.cpp MIT; NewPipe GPLv3+; LAME GPLv2+; LibVLC LGPL2.1+; PDFBox Android Apache2.0. Fontes acompanham a release; demais avisos no app. Sem garantia. Pacote `{package_name}`, código {version_code}.
 """)
