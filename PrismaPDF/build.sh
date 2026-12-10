@@ -3,6 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 MODE=${1:-verify}
 test "$MODE" = signed || test "$MODE" = verify
+if [ "${PRISMA_INTEGRATION_TEST:-0}" = 1 ]; then test "$MODE" = verify; fi
 SDK=${ANDROID_HOME:?Defina ANDROID_HOME}
 BT="$SDK/build-tools/35.0.0"
 PLATFORM="$SDK/platforms/android-35/android.jar"
@@ -13,11 +14,16 @@ mkdir -p PrismaPDF/build/classes PrismaPDF/build/dex PrismaPDF/build/generated
 python3 - <<'PY'
 import json,pathlib,re
 r=pathlib.Path('PrismaPDF');v=json.loads((r/'version.json').read_text());assert type(v['versionCode']) is int and v['versionCode']>0;assert re.fullmatch(r'\d+\.\d+\.\d+',v['versionName'])
-s=(r/'AndroidManifest.xml').read_text().replace('${versionCode}',str(v['versionCode'])).replace('${versionName}',v['versionName']);(r/'build/AndroidManifest.xml').write_text(s)
+s=(r/'AndroidManifest.xml').read_text().replace('${versionCode}',str(v['versionCode'])).replace('${versionName}',v['versionName']);
+if __import__('os').environ.get('PRISMA_INTEGRATION_TEST')=='1':
+ assert __import__('os').environ.get('PRISMA_DOCX_ABI')=='x86_64'
+ s=s.replace('<application ','<application android:debuggable="true" ')
+(r/'build/AndroidManifest.xml').write_text(s)
 PY
+bash PrismaPDF/engine/prepare-build.sh
 "$BT/aapt2" compile --dir PrismaPDF/res -o PrismaPDF/build/resources.zip
 "$BT/aapt2" link -o PrismaPDF/build/base.apk --manifest PrismaPDF/build/AndroidManifest.xml -I "$PLATFORM" --java PrismaPDF/build/generated -A PrismaPDF/assets PrismaPDF/build/resources.zip
-javac -source 8 -target 8 -encoding UTF-8 -proc:none -bootclasspath "$PLATFORM:$BT/core-lambda-stubs.jar" -d PrismaPDF/build/classes PrismaPDF/src/com/arakaki/prismapdf/*.java
+javac -source 8 -target 8 -encoding UTF-8 -proc:none -bootclasspath "$PLATFORM:$BT/core-lambda-stubs.jar" -d PrismaPDF/build/classes PrismaPDF/src/com/arakaki/prismapdf/*.java PrismaPDF/engine/probe/src/org/libreoffice/kit/*.java
 python3 - <<'PY'
 from pathlib import Path
 from zipfile import ZipFile
@@ -29,9 +35,16 @@ PY
 python3 - <<'PY'
 from pathlib import Path
 from zipfile import ZipFile,ZIP_DEFLATED
+import json,os
 r=Path('PrismaPDF/build')
 with ZipFile(r/'base.apk','a',ZIP_DEFLATED) as z:
  for f in (r/'dex').glob('*.dex'):z.write(f,f.name)
+ inventory=json.loads((r/'engine/engine-inventory.json').read_text())
+ with ZipFile(r/'engine/upstream.apk') as source:
+  for item in inventory['files']:
+   assert item['path'] not in z.namelist(),'Engine asset name collision'
+   info=source.getinfo(item['path']);z.writestr(info,source.read(item['path']))
+ z.write(r/'engine/libprisma-offline.so','lib/'+inventory['abi']+'/libprisma-offline.so')
 PY
 "$BT/zipalign" -f -p 4 PrismaPDF/build/base.apk PrismaPDF/build/aligned.apk
 if [ "$MODE" = signed ]; then

@@ -1,0 +1,19 @@
+package com.arakaki.prismapdf;
+import android.app.Activity;import android.content.*;import android.util.Base64;import org.json.JSONObject;import java.io.*;import java.util.UUID;
+/** Bounded chunk transport; documents never cross a network boundary. */
+final class DocxBridge {
+ private final MainActivity activity;private File job;private String token,status="idle",error="";private long size;private boolean launching;
+ DocxBridge(MainActivity a){activity=a;File root=new File(a.getCacheDir(),"docx");File[] old=root.listFiles();if(old!=null)for(File f:old)remove(f);}
+ boolean supported(){try(InputStream in=activity.getAssets().open("program/bootstraprc")){return true;}catch(Exception e){return false;}}
+ synchronized String begin(){if(job!=null)throw new IllegalStateException("Aguarde a conversão atual.");token=UUID.randomUUID().toString();job=new File(activity.getCacheDir(),"docx/"+token);if(!job.mkdirs()){job=null;throw new IllegalStateException("Sem espaço para converter.");}status="writing";error="";size=0;return token;}
+ synchronized boolean append(String id,String encoded){if(!valid(id)||!status.equals("writing")||encoded.length()>350000)return false;try{byte[] bytes=Base64.decode(encoded,Base64.NO_WRAP);if(size+bytes.length>25*1024*1024)throw new IOException();try(OutputStream out=new FileOutputStream(new File(job,"input.docx"),true)){out.write(bytes);}size+=bytes.length;return true;}catch(Exception e){fail("Falha ao preparar DOCX de até 25 MB.");return false;}}
+ synchronized void start(String id){if(!valid(id)||!status.equals("writing")||size==0)return;status="converting";launching=true;activity.runOnUiThread(()->{synchronized(DocxBridge.this){if(!valid(id)||!launching)return;launching=false;try{activity.startActivityForResult(new Intent(activity,DocxActivity.class).putExtra("job",id),14);}catch(Exception e){fail("Não foi possível iniciar o conversor offline.");}}});}
+ synchronized String poll(String id){try{JSONObject value=new JSONObject();value.put("status",valid(id)?status:"cancelled");if(valid(id)){value.put("error",error);if(status.equals("ready"))value.put("size",new File(job,"output.pdf").length());}return value.toString();}catch(Exception e){return "{}";}}
+ synchronized String read(String id,int offset){if(!valid(id)||!status.equals("ready")||offset<0||offset%196608!=0)return "";try(RandomAccessFile file=new RandomAccessFile(new File(job,"output.pdf"),"r")){if(offset>=file.length())return "";file.seek(offset);byte[] bytes=new byte[(int)Math.min(196608,file.length()-offset)];file.readFully(bytes);return Base64.encodeToString(bytes,Base64.NO_WRAP);}catch(Exception e){fail("Falha ao ler o PDF convertido.");return "";}}
+ synchronized void result(int result,Intent data){if(job==null)return;if(data!=null&&!token.equals(data.getStringExtra("job")))return;if(data==null){fail("Conversão interrompida.");return;}File output=new File(job,"output.pdf");if(result==Activity.RESULT_OK&&output.isFile()&&output.length()<=60*1024*1024){status="ready";new File(job,"input.docx").delete();}else fail(data.getStringExtra("error")==null?"Conversão interrompida.":data.getStringExtra("error"));}
+ synchronized void close(String id){if(!valid(id))return;if(status.equals("converting")){activity.sendBroadcast(new Intent(activity.getPackageName()+".CANCEL_DOCX").setPackage(activity.getPackageName()).putExtra("job",token));activity.runOnUiThread(()->{try{activity.finishActivity(14);}catch(Exception ignored){}});}launching=false;remove(job);job=null;token=null;status="idle";}
+ synchronized void destroy(){if(token!=null)close(token);}
+ private boolean valid(String id){return job!=null&&token.equals(id);}
+ private void fail(String message){error=message;status="error";if(job!=null)remove(job);}
+ static void remove(File f){File[] children=f.listFiles();if(children!=null)for(File c:children)remove(c);f.delete();}
+}

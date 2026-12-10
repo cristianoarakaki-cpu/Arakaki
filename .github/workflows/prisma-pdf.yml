@@ -70,7 +70,10 @@ jobs:
             "$SDKMANAGER" 'platforms;android-35' 'build-tools;35.0.0'
           fi
       - name: Validar compilação sem solicitar secrets
-        run: bash PrismaPDF/build.sh verify
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'ndk;27.2.12479018'
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
+          bash PrismaPDF/build.sh verify
       - uses: actions/upload-artifact@v4
         with:
           name: Prisma-PDF-validacao-${{ github.run_number }}

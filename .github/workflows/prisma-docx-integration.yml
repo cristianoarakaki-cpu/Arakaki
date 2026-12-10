@@ -1,0 +1,46 @@
+name: Prisma DOCX - integração no aplicativo
+on:
+  push:
+    branches: [prisma-pdf-v1.15.0-docx]
+    paths: ['PrismaPDF/src/**', 'PrismaPDF/assets/docx-native.js', 'PrismaPDF/engine/**', 'PrismaPDF/build.sh', 'PrismaPDF/AndroidManifest.xml', '.github/workflows/prisma-docx-integration.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: prisma-docx-integration-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [26, 35]
+    env:
+      PRISMA_ENGINE_WORK: /tmp/prisma-integration
+      PRISMA_ENGINE_API: ${{ matrix.api }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: SDK, NDK e emulador
+        run: |
+          sudo chmod 666 /dev/kvm
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0' 'ndk;27.2.12479018' platform-tools emulator "system-images;android-${PRISMA_ENGINE_API};google_apis;x86_64"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+      - name: Compilar Prisma e instrumentação com certificado efêmero de teste
+        run: bash PrismaPDF/engine/integration/build.sh
+      - name: Executar fluxo DOCX real dentro do Prisma
+        timeout-minutes: 12
+        run: bash PrismaPDF/engine/integration/run.sh
+      - name: Evidências sem distribuir APK ou chave temporária
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Prisma-DOCX-integration-api-${{ matrix.api }}
+          path: /tmp/prisma-integration/evidence/
+          retention-days: 30
+          if-no-files-found: warn
