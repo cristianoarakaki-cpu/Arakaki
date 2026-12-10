@@ -4,6 +4,9 @@ WORK=${PRISMA_ENGINE_WORK:?Set PRISMA_ENGINE_WORK}
 API=${PRISMA_ENGINE_API:?Set PRISMA_ENGINE_API}
 PACKAGE=com.arakaki.prismapdf.engineprobe
 export PATH="$ANDROID_HOME/platform-tools:$PATH"
+export ANDROID_AVD_HOME="$WORK/avd"
+export ANDROID_USER_HOME="$WORK/android-user"
+mkdir -p "$ANDROID_AVD_HOME" "$ANDROID_USER_HOME"
 test -x "$ANDROID_HOME/platform-tools/adb"
 mkdir -p "$WORK/evidence"
 cp "$WORK/engine-inventory.json" "$WORK/evidence/engine-inventory.json"
@@ -11,7 +14,17 @@ cp "$WORK/permissions.txt" "$WORK/evidence/permissions.txt"
 echo "Starting emulator API $API"
 EMULATOR="$ANDROID_HOME/emulator/emulator"
 AVDMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager"
-echo no | "$AVDMANAGER" create avd --force -n prisma-engine -k "system-images;android-$API;google_apis;x86_64" -d pixel_2
+echo no | "$AVDMANAGER" create avd --force -n prisma-engine -k "system-images;android-$API;google_apis;x86_64" -d pixel_2 --path "$ANDROID_AVD_HOME/prisma-engine.avd"
+python3 - "$ANDROID_AVD_HOME" "$API" <<'PY_AVD'
+import pathlib,sys
+root=pathlib.Path(sys.argv[1]);folder=root/'prisma-engine.avd';assert(folder/'config.ini').is_file()
+(root/'prisma-engine.ini').write_text('avd.ini.encoding=UTF-8\npath='+str(folder)+'\ntarget=android-'+sys.argv[2]+'\n')
+PY_AVD
+"$EMULATOR" -list-avds > "$WORK/evidence/avds.txt"
+python3 - "$WORK/evidence/avds.txt" <<'PY_AVD_CHECK'
+import pathlib,sys
+assert 'prisma-engine' in pathlib.Path(sys.argv[1]).read_text().splitlines(),'Emulator cannot see AVD'
+PY_AVD_CHECK
 "$EMULATOR" -avd prisma-engine -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -camera-back none -camera-front none > "$WORK/evidence/emulator.log" 2>&1 &
 EMULATOR_PID=$!
 trap 'timeout 20s adb logcat -d > "$WORK/evidence/logcat.txt" 2>&1 || true; kill "$EMULATOR_PID" 2>/dev/null || true' EXIT
