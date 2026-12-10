@@ -74,6 +74,7 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'ndk;27.2.12479018'
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
           bash PrismaPDF/build.sh verify
+          python3 PrismaPDF/docs/docx-v1.15.0/verify_candidate.py PrismaPDF/build/Prisma-PDF-VALIDACAO.apk.unsigned > PrismaPDF/build/candidate-evidence.json
       - uses: actions/upload-artifact@v4
         with:
           name: Prisma-PDF-validacao-${{ github.run_number }}
@@ -81,6 +82,12 @@ jobs:
             PrismaPDF/build/Prisma-PDF-VALIDACAO.apk.unsigned
             PrismaPDF/test-output/*.png
             PrismaPDF/test-output/docx-*.json
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Prisma-DOCX-candidate-evidence
+          path: PrismaPDF/build/candidate-evidence.json
           if-no-files-found: error
           retention-days: 30
       - name: Informar canal de instalação
