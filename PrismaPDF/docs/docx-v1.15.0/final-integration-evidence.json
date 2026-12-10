@@ -1,0 +1,90 @@
+{
+  "commit": "0fdb0dc1f2da808acc8726fe48cb6aa155cbc90e",
+  "integration_run": 48657297554,
+  "build_run": 48657297707,
+  "conclusion": "success",
+  "api35": {
+    "success": true,
+    "checks": {
+      "production_docx_bridge_conversion": true,
+      "offline_native_guard_required": true,
+      "first": true,
+      "last": true,
+      "all": true,
+      "specific": true,
+      "range": true,
+      "thumbnails": true,
+      "enlarge": true,
+      "individuals": true,
+      "library": true,
+      "five_interfaces": true,
+      "original_unchanged": true,
+      "missing_fonts_blocked": true,
+      "library_preserved_on_error": true,
+      "native_activity_cancel": true,
+      "conversion_after_cancel": true
+    },
+    "temporary_jobs_removed": true,
+    "api": 35,
+    "abi": "x86_64"
+  },
+  "api26": {
+    "success": true,
+    "scope": "Production native activity and network guard only; UI unverified on API26 image with WebView69",
+    "checks": {
+      "production_native_activity": true,
+      "network_guard_verified": true,
+      "original_input_copy_removed": true
+    },
+    "temporary_jobs_removed": true,
+    "api": 26,
+    "abi": "x86_64"
+  },
+  "candidate": {
+    "packageName": "com.arakaki.prismapdf",
+    "versionCode": 18,
+    "versionName": "1.15.0",
+    "minSdk": 26,
+    "sha256": "61c799e190a517b83a90bd88855f3dc045d22136672b4b82dac1ff2d219f6e7a",
+    "size": 95730961,
+    "zip_integrity": true,
+    "modified_assets_match": true,
+    "unsigned": true,
+    "installable_update": false,
+    "abi": "arm64-v8a",
+    "engine_files_verified": 100,
+    "private_docx_process": true,
+    "debuggable": false,
+    "updater_size_limit_satisfied": true,
+    "engine_licenses_included": true
+  },
+  "artifacts": [
+    {
+      "id": 16460866926,
+      "api": 35,
+      "sha256": "1417306a86f1591b3e534d88b0dd52f3b2a52c96da02fbd47a57891593ae53b8"
+    },
+    {
+      "id": 16461371844,
+      "api": 26,
+      "sha256": "e6f23b107de838064ce886f8d59148a98ab1ac36f9ae10e8c83024038dd0482b"
+    },
+    {
+      "id": 16461356255,
+      "type": "candidate evidence",
+      "sha256": "31626f1c874bce7b4388120bd11484bafe1cef462857691392dbc6a231731263"
+    }
+  ],
+  "release_published": false,
+  "update_json_changed": false,
+  "original_key_available": false,
+  "stable_prisma_tree": "6cff9f175cc27d568be10ebcb8a5505662d8d623",
+  "remaining": [
+    "Original production signing key",
+    "ARM64 physical execution",
+    "ARMv7/32-bit distribution",
+    "API26 UI with updated WebView",
+    "Word visual reference and OLE fixtures",
+    "Physical SAF/share/upgrade"
+  ]
+}

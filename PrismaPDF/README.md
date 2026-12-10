@@ -1,4 +1,4 @@
-> Desenvolvimento 1.15.0 DOCX (#6): **não liberado**. Validação de entrada e seleção/exportação de páginas PDF implementadas e testadas. Conversor Android/fidelidade e assinatura original bloqueados. Veja [auditoria de 20 grupos](docs/docx-v1.15.0/AUDIT.md) e [avaliação do motor](docs/docx-v1.15.0/ENGINE.md). A versão estável continua 1.14.0.
+> Desenvolvimento 1.15.0 DOCX (#6): **não liberado**. Validação de entrada e seleção/exportação de páginas PDF implementadas e testadas. Motor offline conectado ao aplicativo, com validação nativa e testes completos em Android 15. Fidelidade universal, outros dispositivos e assinatura original continuam pendentes. Veja [auditoria de 20 grupos](docs/docx-v1.15.0/AUDIT.md) e [avaliação do motor](docs/docx-v1.15.0/ENGINE.md). A versão estável continua 1.14.0.
 
 # Prisma PDF — Android, offline primeiro
 
@@ -6,7 +6,7 @@ Aplicativo novo, com interface e implementação próprias. Pacote `com.arakaki.
 
 ## Instalar sem cadastrar senha
 
-[Baixar Prisma PDF 1.0.0](https://github.com/cristianoarakaki-cpu/Arakaki/releases/download/prisma-v1.0.0/Prisma-PDF.apk) · [Página da versão](https://github.com/cristianoarakaki-cpu/Arakaki/releases/tag/prisma-v1.0.0)
+[Baixar versão estável 1.14.0](https://github.com/cristianoarakaki-cpu/Arakaki/releases/download/prisma-v1.14.0/Prisma-PDF.apk) · [Página da versão](https://github.com/cristianoarakaki-cpu/Arakaki/releases/tag/prisma-v1.14.0)
 
 O Android pede autorização para instalar o APK. O usuário não precisa de conta no app, senha, GitHub Secrets ou chave de assinatura. A instalação em aparelho ainda deve ser validada pelo proprietário. O código, os testes em navegador e a compilação já foram verificados.
 
@@ -18,7 +18,7 @@ Bibliotecas e modelos vêm no APK. Não há conta, telemetria, upload automátic
 
 ## Ações online opcionais
 
-O controle Permitir ações online começa desligado. Quando ativado, permite importar PDFs de links HTTPS públicos e consultar/baixar novas versões no GitHub. O WebView bloqueia destinos externos; as requisições escolhidas pelo usuário usam a camada nativa. Não há conversão remota nem Word/Excel nesta versão.
+O controle Permitir ações online começa desligado. Quando ativado, permite importar PDFs de links HTTPS públicos e consultar/baixar novas versões no GitHub. O WebView bloqueia destinos externos; as requisições escolhidas pelo usuário usam a camada nativa. Não há conversão remota; a candidata 1.15.0 inclui Word para PDF offline. Excel não está incluído.
 
 ## Assinatura e publicação sem secrets do usuário
 
@@ -34,7 +34,7 @@ Os scripts experimentais de chave criptografada permanecem como infraestrutura e
 
 ## Desenvolvimento e dependências
 
-JDK 17, Android SDK plataforma/build-tools 35, Python 3 e Node.js. `bash PrismaPDF/build.sh verify` valida uma compilação sem assinatura. `tools/vendor.py` reconstitui bibliotecas empacotadas e verifica todos os hashes, sem internet. Configure as ferramentas de desenvolvimento uma vez; o app usa os arquivos locais.
+JDK 17, Android SDK plataforma/build-tools 35, NDK 27.2.12479018, Python 3 e Node.js. `bash PrismaPDF/build.sh verify` valida uma compilação sem assinatura. `tools/vendor.py` reconstitui bibliotecas empacotadas e verifica todos os hashes, sem internet. Configure as ferramentas de desenvolvimento uma vez; o app usa os arquivos locais.
 
 PDF-lib 1.17.1 (MIT), PDF.js 3.11.174, Tesseract.js/core 5.1.1 e modelos @tesseract.js-data por/eng/spa 1.0.0 (Apache-2.0). Os avisos completos acompanham o APK em `assets/THIRD-PARTY-NOTICES.txt` e os arquivos vendor. PDF.js usa sempre `isEvalSupported: false`.
 
@@ -147,3 +147,8 @@ Removidos slogans e parágrafos explicativos repetidos. Orientações necessári
 Tela inicial com Abrir PDF (selecionar → leitor direto, sem segundo comando) e atalho Scanner para a câmera existente. Cancelar o seletor de PDF não altera a ferramenta atual. Fechar a leitura iniciada pela tela inicial retorna às ferramentas. Aparência e interfaces permanecem acessíveis, e a transferência entre ferramentas continua em memória.
 
 Verificação: mesmos testes de PDFs, OCR, ocultação, scanner, assinaturas e layout com fonte 100–200%; nova cobertura dos atalhos de leitura/câmera e cancelamento, sem salvamento automático.
+
+
+## Motor DOCX da candidata 1.15.0
+
+LibreOfficeKit 26.2.7.3 fixado por hash, pacote ARM64 por padrão (x86_64 para testes), sem upload de documentos. O build baixa a distribuição oficial F-Droid; o app inclui o motor e funciona offline. Classes JNI com cabeçalhos MPL e modificações de callback disponíveis em engine/probe/src; avisos completos, licenças de terceiros e fontes correspondentes acompanham assets/legal/libreoffice. Não inclui fontes proprietárias da Microsoft. Fontes ausentes reportadas pelo motor bloqueiam a exportação; isso não garante identidade visual universal com Microsoft Word. Gráficos OLE e comparação visual de referência continuam pendentes. Build/testes não autorizam assinatura substituta nem publicação antecipada de update.json.
