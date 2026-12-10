@@ -1,0 +1,4 @@
+work/
+test-output/
+*.apk
+*.so
