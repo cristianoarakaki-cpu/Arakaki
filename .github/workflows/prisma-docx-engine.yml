@@ -8,7 +8,7 @@ permissions:
   contents: read
 concurrency:
   group: prisma-docx-engine-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   native-engine:
     name: LibreOfficeKit Android API ${{ matrix.api }}
@@ -34,6 +34,7 @@ jobs:
       - name: Compilar app de prova isolado do Prisma
         run: bash PrismaPDF/engine/probe/build.sh
       - name: Converter DOCX real no Android sem permissão de internet
+        timeout-minutes: 10
         run: bash PrismaPDF/engine/probe/run.sh
       - name: Guardar evidências sem distribuir APK ou bibliotecas de terceiros
         if: always()
