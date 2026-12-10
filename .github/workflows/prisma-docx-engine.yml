@@ -36,6 +36,18 @@ jobs:
       - name: Converter DOCX real no Android sem permissão de internet
         timeout-minutes: 10
         run: bash PrismaPDF/engine/probe/run.sh
+      - name: Conferir seleção do Prisma com PDF convertido no Android
+        env:
+          PRISMA_NODE_MODULES: /tmp/prisma-engine/ui/node_modules
+        run: |
+          python3 PrismaPDF/tools/vendor.py
+          npm install --prefix "$PRISMA_ENGINE_WORK/ui" --no-audit --no-fund playwright@1.56.1 pdf-lib@1.17.1
+          CHROME_BIN=$(command -v google-chrome || command -v chromium || true)
+          if [ -z "$CHROME_BIN" ]; then
+            "$PRISMA_ENGINE_WORK/ui/node_modules/.bin/playwright" install --with-deps chromium
+          fi
+          export CHROME_BIN
+          node PrismaPDF/engine/probe/selection_test.cjs
       - name: Guardar evidências sem distribuir APK ou bibliotecas de terceiros
         if: always()
         uses: actions/upload-artifact@v4
