@@ -1,3 +1,5 @@
+> Desenvolvimento 1.15.0 DOCX (#6): **não liberado**. Validação de entrada e seleção/exportação de páginas PDF implementadas e testadas. Conversor Android/fidelidade e assinatura original bloqueados. Veja [auditoria de 20 grupos](docs/docx-v1.15.0/AUDIT.md) e [avaliação do motor](docs/docx-v1.15.0/ENGINE.md). A versão estável continua 1.14.0.
+
 # Prisma PDF — Android, offline primeiro
 
 Aplicativo novo, com interface e implementação próprias. Pacote `com.arakaki.prismapdf`, separado dos apps Folha anteriores.

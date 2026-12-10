@@ -1,0 +1,12 @@
+{
+  "packageName": "com.arakaki.prismapdf",
+  "versionCode": 18,
+  "versionName": "1.15.0",
+  "minSdk": 26,
+  "sha256": "59f5e322b6c0d3cf8a7531f6dce4c1aeb1b3ff7116795e46a5bc0ac19a327018",
+  "size": 14727043,
+  "zip_integrity": true,
+  "modified_assets_match": true,
+  "unsigned": true,
+  "installable_update": false
+}
