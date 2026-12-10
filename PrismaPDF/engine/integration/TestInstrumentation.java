@@ -21,7 +21,7 @@ public final class TestInstrumentation extends Instrumentation {
   activity=startActivitySync(new Intent().setClassName(getTargetContext().getPackageName(),"com.arakaki.prismapdf.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));java.lang.reflect.Field field=activity.getClass().getDeclaredField("web");field.setAccessible(true);web=(WebView)field.get(activity);
   waitJs("document.querySelectorAll('.tool').length===22 && !!window.PrismaDocxEngine?.available",40);
   String fixture=android.util.Base64.encodeToString(asset("fixture.docx"),android.util.Base64.NO_WRAP);
-  js("window.nativeFixture="+JSONObject.quote(fixture)+";");js(new String(asset("test.js"),java.nio.charset.StandardCharsets.UTF_8));waitJs("!!window.nativeE2E?.done",180);
+  js("window.nativeFixture="+JSONObject.quote(fixture)+";window.missingFontFixture="+JSONObject.quote(android.util.Base64.encodeToString(asset("missing-font.docx"),android.util.Base64.NO_WRAP))+";");js(new String(asset("test.js"),java.nio.charset.StandardCharsets.UTF_8));waitJs("!!window.nativeE2E?.done",180);
   report=new JSONObject(js("JSON.stringify(nativeE2E.report)"));if(!report.getBoolean("success"))throw new IOException(report.toString());
   File root=new File(getTargetContext().getCacheDir(),"docx");String[] remains=root.list();if(remains!=null&&remains.length>0)throw new IOException("Temporary DOCX jobs remain");report.put("temporary_jobs_removed",true);report.put("api",Build.VERSION.SDK_INT);report.put("abi",Build.SUPPORTED_ABIS[0]);
   String encoded=js("nativeE2E.pdf");try(OutputStream out=new FileOutputStream(new File(getTargetContext().getFilesDir(),"integration.pdf"))){out.write(android.util.Base64.decode(encoded,0));}

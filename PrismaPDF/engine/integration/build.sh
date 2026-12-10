@@ -11,6 +11,15 @@ python3 -m venv "$WORK/fixture-python"
 "$WORK/fixture-python/bin/pip" -q install python-docx==1.2.0 Pillow==12.0.0 pypdf==6.1.1
 PRISMA_DOCX_FIXTURE_DIR="$WORK/fixture" "$WORK/fixture-python/bin/python" PrismaPDF/tools/docx/desktop_probe.py --fixture-only
 cp "$WORK/fixture/fixture.docx" "$WORK/test-assets/fixture.docx"
+python3 - "$WORK/test-assets" <<'PY_FONT'
+import pathlib,sys,zipfile
+p=pathlib.Path(sys.argv[1])
+with zipfile.ZipFile(p/'fixture.docx') as source,zipfile.ZipFile(p/'missing-font.docx','w',zipfile.ZIP_DEFLATED) as out:
+ for name in source.namelist():
+  data=source.read(name)
+  if name.endswith('.xml'):data=data.replace(b'Liberation Serif',b'PRISMA_MISSING_FONT_2026')
+  out.writestr(name,data)
+PY_FONT
 cp PrismaPDF/engine/integration/test.js "$WORK/test-assets/test.js"
 javac --release 8 -classpath "$PLATFORM" -d "$WORK/test-classes" PrismaPDF/engine/integration/TestInstrumentation.java
 "$BT/d8" --lib "$PLATFORM" --min-api 26 --output "$WORK/test-dex" "$WORK/test-classes/com/arakaki/prismapdf/test/TestInstrumentation.class"

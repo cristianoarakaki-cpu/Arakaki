@@ -1,7 +1,7 @@
 'use strict';
 const $=s=>document.querySelector(s);
 const TOOLSET={
- word:{name:'Word para PDF — Extrair páginas',icon:'W',hint:'DOCX · em desenvolvimento',description:'Conversão offline pendente de integração do motor.',docx:true},
+ word:{name:'Word para PDF — Extrair páginas',icon:'W',hint:'DOCX · páginas em PDF',description:'Confira fontes e paginação.',docx:true},
  redact:{name:'Ocultar dados',icon:'▰',hint:'Dados pessoais e termos',description:'Revise a cópia: detecção não garante anonimização.'},
  read:{name:'Ler PDF',icon:'▤',hint:'Abra, navegue e pesquise',description:''},
  boleto:{name:'Ler boleto',icon:'▥',hint:'Reconheça e copie o código',description:'Confira os dados no banco antes de pagar.',images:true},

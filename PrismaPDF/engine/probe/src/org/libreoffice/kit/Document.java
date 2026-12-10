@@ -133,7 +133,13 @@ public class Document {
     private MessageCallback messageCallback = null;
 
     public Document(ByteBuffer handle) {
+        this(handle, null);
+    }
+
+    // Prisma: register before JNI can emit FONTS_MISSING during callback binding.
+    public Document(ByteBuffer handle, MessageCallback callback) {
         this.handle = handle;
+        this.messageCallback = callback;
         bindMessageCallback();
     }
 

@@ -18,7 +18,21 @@ chart='''<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006
 part=Part(PackURI('/word/charts/chart1.xml'),'application/vnd.openxmlformats-officedocument.drawingml.chart+xml',chart.encode(),doc.part.package);rid=doc.part.relate_to(part,RT.CHART)
 drawing=f'''<w:drawing xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><wp:inline><wp:extent cx="3657600" cy="1828800"/><wp:docPr id="5" name="Grafico nativo"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart r:id="{rid}"/></a:graphicData></a:graphic></wp:inline></w:drawing>'''
 doc.add_paragraph().add_run()._r.append(parse_xml(drawing));doc.add_page_break();doc.add_heading('PRISMA_DOCX_PG2',level=1);doc.add_paragraph('Texto e margens da segunda pagina.');last=doc.add_section(WD_SECTION_START.NEW_PAGE);last.orientation=WD_ORIENT.LANDSCAPE;last.page_width,last.page_height=sec.page_height,sec.page_width;doc.add_heading('PRISMA_DOCX_PG3',level=1);doc.add_paragraph('Ultima pagina em paisagem.')
-source=OUT/'fixture.docx';doc.save(source);before=hashlib.sha256(source.read_bytes()).hexdigest()
+# This fixture uses installed fonts everywhere; a separate fixture tests refusal.
+for part in doc.part.package.parts:
+ if part.partname.endswith('.xml') and hasattr(part,'_element'):
+  for node in part._element.iter():
+   if node.tag.endswith('}rFonts'):
+    for key in list(node.attrib):
+     if key.endswith('Theme'):del node.attrib[key]
+     elif key.rsplit('}',1)[-1] in ['ascii','hAnsi','eastAsia','cs']:node.attrib[key]='Liberation Serif'
+source=OUT/'fixture.docx';doc.save(source)
+with zipfile.ZipFile(source) as z:parts={name:z.read(name) for name in z.namelist()}
+for name in parts:
+ if name.endswith('.xml'):parts[name]=parts[name].replace(b'typeface="Calibri"',b'typeface="Liberation Serif"').replace(b'typeface="Cambria"',b'typeface="Liberation Serif"')
+with zipfile.ZipFile(source,'w',zipfile.ZIP_DEFLATED) as z:
+ for name,data in parts.items():z.writestr(name,data)
+before=hashlib.sha256(source.read_bytes()).hexdigest()
 if '--fixture-only' in sys.argv:
  print(str(source));raise SystemExit(0)
 version=subprocess.check_output(['soffice','--version'],text=True).strip()

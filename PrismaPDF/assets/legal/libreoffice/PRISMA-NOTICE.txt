@@ -1,0 +1,7 @@
+LibreOfficeKit 26.2.7.3 — The Document Foundation and contributors.
+Engine binaries: official F-Droid LibreOffice Viewer, SHA-256 pins and inventories in engine/probe/prepare.py.
+Corresponding native sources: https://f-droid.org/repo/org.documentfoundation.libreoffice_135_src.tar.gz (ARM64) and org.documentfoundation.libreoffice_133_src.tar.gz (x86_64).
+Original JNI Java: https://github.com/LibreOffice/core/tree/libreoffice-26.2.7.3/android/Bootstrap/src/org/libreoffice/kit
+Prisma modifications to MPL-covered Java: callback-aware constructors/loader in Document.java and Office.java to retain the first missing-font notification. Full source: https://github.com/cristianoarakaki-cpu/Arakaki/tree/prisma-pdf-v1.15.0-docx/PrismaPDF/engine/probe/src/org/libreoffice/kit
+Native binaries are unmodified. Prisma's network guard is built from engine/native/offline.c.
+Included: upstream COPYING, COPYING.LGPL, COPYING.MPL, NOTICE and complete third-party notices/license.xml from the same tag. These include font copyright/license terms; no proprietary Microsoft fonts are bundled.

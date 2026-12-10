@@ -30,10 +30,15 @@ public class Office {
     private native ByteBuffer documentLoadNative(String url);
 
     public Document documentLoad(String url) {
+        return documentLoad(url, null);
+    }
+
+    // Prisma: preserve the first font-missing notification from native loading.
+    public Document documentLoad(String url, Document.MessageCallback callback) {
         ByteBuffer documentHandle = documentLoadNative(url);
         Document document = null;
         if (documentHandle != null) {
-            document = new Document(documentHandle);
+            document = new Document(documentHandle, callback);
         }
         return document;
     }

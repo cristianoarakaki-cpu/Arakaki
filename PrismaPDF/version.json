@@ -1,5 +1,5 @@
 {
   "versionCode": 18,
   "versionName": "1.15.0",
-  "notes": "Desenvolvimento DOCX na branch prisma-pdf-v1.15.0-docx, tarefa #6. Validação DOCX e seleção/exportação de páginas PDF implementadas. Conversão DOCX no Android e assinatura original ainda bloqueadas. Não publicar como atualização estável."
+  "notes": "Word para PDF offline com seleção de páginas, processo separado e bloqueio de rede. Chave original necessária para publicar atualização. Candidato em validação; canal estável preservado."
 }
