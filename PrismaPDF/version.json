@@ -1,5 +1,5 @@
 {
-  "versionCode": 17,
-  "versionName": "1.14.0",
-  "notes": "Interface mais direta: textos explicativos reduzidos, avisos essenciais mantidos, controles compactos e botões com ações claras. Abrir PDF leva direto ao leitor após escolher o arquivo. Novo atalho Scanner abre a câmera pela tela inicial. Recursos offline, revisão e exportação preservados."
+  "versionCode": 18,
+  "versionName": "1.15.0",
+  "notes": "Desenvolvimento DOCX na branch prisma-pdf-v1.15.0-docx, tarefa #6. Validação DOCX e seleção/exportação de páginas PDF implementadas. Conversão DOCX no Android e assinatura original ainda bloqueadas. Não publicar como atualização estável."
 }

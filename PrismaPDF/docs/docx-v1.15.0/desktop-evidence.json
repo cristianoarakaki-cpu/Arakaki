@@ -1,0 +1,32 @@
+{
+  "scope": "Linux desktop only; not Android",
+  "engine": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "source_sha256": "b18f40541ce18cb71d95e6801a494da1fa9f20fb5c2251b532bc5896dc6ba93d",
+  "pdf_sha256": "594f6f085d8a49370cc8c38f8bfb1e985ea45514ce1079ef14c170c7f2a45d54",
+  "checks": {
+    "page_1_marker": true,
+    "page_2_marker": true,
+    "page_3_marker": true,
+    "table_values": true,
+    "chart_categories": true,
+    "headers_footers": true,
+    "portrait_landscape": true,
+    "original_unchanged": true,
+    "embedded_image": true
+  },
+  "not_verified": [
+    "Android JNI/ABI/API26",
+    "Gráficos OLE incorporados",
+    "Comparação com renderização Microsoft Word",
+    "Fontes ausentes/substituídas",
+    "Margens em comparação visual de referência",
+    "Atualização assinada original"
+  ],
+  "conversion_stdout": "convert /workspace/prisma-docx-desktop/fixture.docx as a Writer document -> /workspace/prisma-docx-desktop/fixture.pdf using filter : writer_pdf_Export\n",
+  "observed_pdf_fonts": [
+    "BAAAAA+LiberationSerif               TrueType          WinAnsi          yes yes yes     57  0",
+    "CAAAAA+Carlito-Bold                  TrueType          WinAnsi          yes yes yes     52  0",
+    "DAAAAA+Caladea-Regular               TrueType          WinAnsi          yes yes yes     47  0"
+  ],
+  "font_fidelity": "NOT VERIFIED: heading defaults Calibri/Cambria resolve to Carlito/Caladea in this Linux rendering."
+}

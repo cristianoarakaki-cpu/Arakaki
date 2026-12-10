@@ -1,7 +1,7 @@
 name: Prisma PDF Android
 on:
   push:
-    branches: [main]
+    branches: [main, prisma-pdf-v1.15.0-docx]
     paths: ['PrismaPDF/assets/**', 'PrismaPDF/src/**', 'PrismaPDF/tools/**', 'PrismaPDF/res/**', 'PrismaPDF/dependencies/**', 'PrismaPDF/version.json', 'PrismaPDF/AndroidManifest.xml', 'PrismaPDF/build.sh', '.github/workflows/prisma-pdf.yml']
   workflow_dispatch:
 permissions:
@@ -23,6 +23,10 @@ jobs:
           python3 -m pip install 'cryptography==46.0.3'
           python3 PrismaPDF/tools/vendor.py
           node --check PrismaPDF/assets/app.js
+          node --check PrismaPDF/assets/docx-core.js
+          node --check PrismaPDF/assets/word-pages.js
+          python3 PrismaPDF/tools/test_docx_container.py
+          node PrismaPDF/tools/test_docx_core.cjs
           node --check PrismaPDF/assets/flow.js
           node --check PrismaPDF/assets/organizer.js
           node --check PrismaPDF/assets/signature.js
@@ -73,6 +77,7 @@ jobs:
           path: |
             PrismaPDF/build/Prisma-PDF-VALIDACAO.apk.unsigned
             PrismaPDF/test-output/*.png
+            PrismaPDF/test-output/docx-*.json
           if-no-files-found: error
           retention-days: 30
       - name: Informar canal de instalação

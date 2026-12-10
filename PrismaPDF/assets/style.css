@@ -55,3 +55,5 @@ textarea{font:inherit;width:100%;min-width:0;max-width:100%;resize:vertical;padd
 .home-shortcuts{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 20px}.home-shortcuts .quick-scan,.home-shortcuts .interface-shortcut{display:inline-flex;margin:0}#home .tool small{display:none}#home .tool-card .tool{padding:16px}#home .tool-card .tool-icon{margin-bottom:12px}
 
 nav button{font-size:9px}
+
+#wordPages .page-thumbnail img{width:auto;height:auto;max-width:100%;max-height:150px;object-fit:contain}#wordPages label{display:flex;gap:8px;align-items:center;min-height:44px}#wordPages input[type=checkbox]{width:22px;height:22px;flex-shrink:0}
