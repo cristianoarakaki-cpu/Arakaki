@@ -1,5 +1,5 @@
 {
-  "versionCode": 18,
-  "versionName": "1.15.0",
-  "notes": "PDF em imagens agora exporta JPG ou PNG offline. Escolha resolução leve/equilibrada/alta e qualidade JPG 70/85/95%. Mantém recorte, proporção e rotação das páginas, com limite de 20 páginas e 60 MB por operação. Opções alteradas retiram resultados anteriores. Interface essencial preservada."
+  "versionCode": 17,
+  "versionName": "1.14.0",
+  "notes": "Interface mais direta: textos explicativos reduzidos, avisos essenciais mantidos, controles compactos e botões com ações claras. Abrir PDF leva direto ao leitor após escolher o arquivo. Novo atalho Scanner abre a câmera pela tela inicial. Recursos offline, revisão e exportação preservados."
 }
