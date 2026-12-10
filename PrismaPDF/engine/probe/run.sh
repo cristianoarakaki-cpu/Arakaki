@@ -3,6 +3,8 @@ set -euo pipefail
 WORK=${PRISMA_ENGINE_WORK:?Set PRISMA_ENGINE_WORK}
 API=${PRISMA_ENGINE_API:?Set PRISMA_ENGINE_API}
 PACKAGE=com.arakaki.prismapdf.engineprobe
+export PATH="$ANDROID_HOME/platform-tools:$PATH"
+test -x "$ANDROID_HOME/platform-tools/adb"
 mkdir -p "$WORK/evidence"
 EMULATOR="$ANDROID_HOME/emulator/emulator"
 AVDMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager"

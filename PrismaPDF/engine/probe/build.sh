@@ -31,7 +31,8 @@ keytool -genkeypair -keystore "$WORK/probe-test.p12" -storetype PKCS12 -alias pr
 "$BT/apksigner" sign --ks "$WORK/probe-test.p12" --ks-key-alias probe --ks-pass pass:android --key-pass pass:android --out "$WORK/engine-probe.apk" "$WORK/probe-aligned.apk"
 "$BT/apksigner" verify "$WORK/engine-probe.apk"
 "$BT/aapt" dump permissions "$WORK/engine-probe.apk" > "$WORK/permissions.txt"
-if rg -q 'android.permission.INTERNET' "$WORK/permissions.txt"; then
- echo 'Engine probe must not have INTERNET permission' >&2
- exit 1
-fi
+python3 - "$WORK/permissions.txt" <<'PY_CHECK'
+import pathlib,sys
+assert 'android.permission.INTERNET' not in pathlib.Path(sys.argv[1]).read_text(),'Engine probe must not have INTERNET permission'
+print('Manifest check: no INTERNET permission')
+PY_CHECK

@@ -30,7 +30,7 @@ jobs:
       - name: Preparar Android SDK e KVM
         run: |
           sudo chmod 666 /dev/kvm
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0' emulator "system-images;android-${PRISMA_ENGINE_API};google_apis;x86_64"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0' platform-tools emulator "system-images;android-${PRISMA_ENGINE_API};google_apis;x86_64"
       - name: Compilar app de prova isolado do Prisma
         run: bash PrismaPDF/engine/probe/build.sh
       - name: Converter DOCX real no Android sem permissão de internet
