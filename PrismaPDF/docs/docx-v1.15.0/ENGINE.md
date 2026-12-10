@@ -17,7 +17,7 @@ Fontes oficiais consultadas:
 - https://github.com/LibreOffice/core/blob/master/README.cross — toolchain Android NDK/SDK, componentes estáticos agrupados em biblioteca nativa específica do app.
 - https://github.com/LibreOffice/core/blob/master/COPYING.MPL — texto da licença MPL 2.0. Dependências adicionais e licenças de fontes precisam de inventário próprio antes de redistribuir.
 
-O repositório Prisma não contém essa biblioteca nativa, JNI, recursos do LibreOffice ou conjunto de fontes equivalente ao documento. O ambiente possui um LibreOffice Linux, que não pode ser empacotado como biblioteca Android. NDK/SDK Android não estão instalados neste computador; a compilação do APK existente ocorre no CI. Tentativa de obter o repositório por Git HTTPS falhou por indisponibilidade da conexão com o proxy; fontes de avaliação foram lidas pelo conector GitHub.
+O repositório Prisma não contém essa biblioteca nativa, JNI, recursos do LibreOffice ou conjunto de fontes equivalente ao documento. O ambiente possui um LibreOffice Linux, que não pode ser empacotado como biblioteca Android. NDK/SDK Android não estão instalados neste computador; a compilação do APK existente ocorre no CI. A primeira tentativa Git HTTPS falhou na conexão com o proxy; uma verificação posterior com permissão de rede confirmou acesso à referência oficial. As fontes de avaliação foram lidas pelo conector GitHub. Isso não produziu os artefatos nativos Android necessários.
 
 Não foi encontrado um AAR/port Android integrado e validado neste projeto. Não há prova em ARM64/ARMv7 ou Android API 26. A mera existência da API `saveAs` não valida um port Android. Não foram incorporados binários de terceiros, conversão HTML, serviços remotos nem extração de texto apresentada como conversão fiel.
 
