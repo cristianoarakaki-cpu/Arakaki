@@ -48,9 +48,22 @@ timeout 60s adb shell am start -W -n "$PACKAGE/.EngineProbeActivity"
 REPORTED=0
 for ((i=0;i<120;i++)); do
  if timeout 8s adb exec-out run-as "$PACKAGE" cat files/result.json > "$WORK/evidence/result.json.part" 2>/dev/null; then
-  mv "$WORK/evidence/result.json.part" "$WORK/evidence/result.json"
-  REPORTED=1
-  break
+  if python3 - "$WORK/evidence/result.json.part" <<'PY_REPORT'
+import json,pathlib,sys
+try:
+ value=json.loads(pathlib.Path(sys.argv[1]).read_text())
+ assert isinstance(value,dict) and isinstance(value.get('success'),bool)
+except Exception:raise SystemExit(1)
+PY_REPORT
+  then
+   mv "$WORK/evidence/result.json.part" "$WORK/evidence/result.json"
+   REPORTED=1
+   break
+  fi
+ fi
+ if [ "$i" -ge 5 ] && [ -z "$(timeout 8s adb shell pidof "$PACKAGE" 2>/dev/null | tr -d '\r')" ]; then
+  echo 'Native probe process exited before producing its report' >&2
+  exit 1
  fi
  sleep 2
 done
