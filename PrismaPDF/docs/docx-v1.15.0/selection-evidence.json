@@ -1,0 +1,141 @@
+{
+  "run": 48651132728,
+  "commit": "37286dfba615324fe5791230d38770f69a1b0a5e",
+  "conclusion": "success",
+  "results": [
+    {
+      "artifact": 16459500431,
+      "artifact_sha256": "859c087631e14254abb2d0fad815ec6f99f4fc3914f5a67ef80b01473fd95537",
+      "probe": {
+        "internetPermission": false,
+        "api": 26,
+        "abi": "x86_64",
+        "pageRectangles": "284, 284, 12240, 15840; 284, 16408, 12240, 15840; 284, 32532, 15840, 12240",
+        "originalUnchanged": true,
+        "sourceSha256": "d05f4cb845004223505b8c73968dae03ee4df90a59979518227000de5e7a0d2b",
+        "pdfSha256": "f62bb4877de884ac7d6ab21461dc71623b46dfc873370205340f80c765770e00",
+        "pdfBytes": 29620,
+        "success": true
+      },
+      "conversion": {
+        "scope": "Real Android engine probe; not production Prisma integration or signed upgrade",
+        "api": 26,
+        "abi": "x86_64",
+        "checks": {
+          "page_marker_1": true,
+          "page_marker_2": true,
+          "page_marker_3": true,
+          "table": true,
+          "chart_categories": true,
+          "header_footer": true,
+          "orientation": true,
+          "embedded_image": true,
+          "explicit_font": true
+        },
+        "pdf_fonts": [
+          "/BAAAAA+LiberationSerif",
+          "/CAAAAA+Carlito-Bold",
+          "/DAAAAA+Caladea-Regular"
+        ],
+        "no_internet_permission": true,
+        "source_unchanged": true,
+        "not_verified": [
+          "ARM64 device execution",
+          "OLE objects",
+          "Microsoft Word visual reference",
+          "Arbitrary missing fonts",
+          "Production isolated conversion service",
+          "Original signature upgrade"
+        ]
+      },
+      "selection": {
+        "scope": "Native Android PDF tested through explicit PrismaWord.openPdf boundary; production DOCX adapter NOT integrated; save/share native bridge simulated",
+        "api": 26,
+        "pdfSha256": "f62bb4877de884ac7d6ab21461dc71623b46dfc873370205340f80c765770e00",
+        "checks": {
+          "first": true,
+          "last": true,
+          "all": true,
+          "specific": true,
+          "range": true,
+          "thumbnails": true,
+          "zoom": true,
+          "individuals": true,
+          "share_bridge_simulated": true,
+          "library_indexeddb": true,
+          "five_interfaces_light_dark": true,
+          "library_persistent": true,
+          "no_external_requests": true,
+          "original_files_unchanged": true
+        }
+      }
+    },
+    {
+      "artifact": 16457757344,
+      "artifact_sha256": "16215e36686e1bc8adde741860b867154379da54f4ac80e02cc36342f873d81a",
+      "probe": {
+        "internetPermission": false,
+        "api": 35,
+        "abi": "x86_64",
+        "pageRectangles": "284, 284, 12240, 15840; 284, 16408, 12240, 15840; 284, 32532, 15840, 12240",
+        "originalUnchanged": true,
+        "sourceSha256": "4b35635876a1a0bcd45ddba48d94841fd4b528c782bdd60293dd63bf203db4d0",
+        "pdfSha256": "25983176b15f5b4548132c12d548dcd392e28fab9d6345316b96a58a4f7eeb23",
+        "pdfBytes": 29620,
+        "success": true
+      },
+      "conversion": {
+        "scope": "Real Android engine probe; not production Prisma integration or signed upgrade",
+        "api": 35,
+        "abi": "x86_64",
+        "checks": {
+          "page_marker_1": true,
+          "page_marker_2": true,
+          "page_marker_3": true,
+          "table": true,
+          "chart_categories": true,
+          "header_footer": true,
+          "orientation": true,
+          "embedded_image": true,
+          "explicit_font": true
+        },
+        "pdf_fonts": [
+          "/BAAAAA+LiberationSerif",
+          "/CAAAAA+Carlito-Bold",
+          "/DAAAAA+Caladea-Regular"
+        ],
+        "no_internet_permission": true,
+        "source_unchanged": true,
+        "not_verified": [
+          "ARM64 device execution",
+          "OLE objects",
+          "Microsoft Word visual reference",
+          "Arbitrary missing fonts",
+          "Production isolated conversion service",
+          "Original signature upgrade"
+        ]
+      },
+      "selection": {
+        "scope": "Native Android PDF tested through explicit PrismaWord.openPdf boundary; production DOCX adapter NOT integrated; save/share native bridge simulated",
+        "api": 35,
+        "pdfSha256": "25983176b15f5b4548132c12d548dcd392e28fab9d6345316b96a58a4f7eeb23",
+        "checks": {
+          "first": true,
+          "last": true,
+          "all": true,
+          "specific": true,
+          "range": true,
+          "thumbnails": true,
+          "zoom": true,
+          "individuals": true,
+          "share_bridge_simulated": true,
+          "library_indexeddb": true,
+          "five_interfaces_light_dark": true,
+          "library_persistent": true,
+          "no_external_requests": true,
+          "original_files_unchanged": true
+        }
+      }
+    }
+  ]
+}

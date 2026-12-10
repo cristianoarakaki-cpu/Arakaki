@@ -1,0 +1,102 @@
+{
+  "commit": "013c513f975ad7dec0941811c7177bf7b9a457f9",
+  "run": 48649300249,
+  "conclusion": "success",
+  "scope": "Separate native probe, not production app integration",
+  "results": [
+    {
+      "api": 26,
+      "artifact": 16457237533,
+      "artifact_sha256": "891b06c6ba366e0bb770e5af5f412ad35be44c2755b63c8265b093d73878d563",
+      "probe": {
+        "internetPermission": false,
+        "api": 26,
+        "abi": "x86_64",
+        "pageRectangles": "284, 284, 12240, 15840; 284, 16408, 12240, 15840; 284, 32532, 15840, 12240",
+        "originalUnchanged": true,
+        "sourceSha256": "72de7f24b70a8534a00e51b311676411ae60ef569f29218b5990e3832fd810ff",
+        "pdfSha256": "5fb752b16c46936cf366aad97cd37883a1ea40dd42a677d538abb2ce587fcc92",
+        "pdfBytes": 29620,
+        "success": true
+      },
+      "verification": {
+        "scope": "Real Android engine probe; not production Prisma integration or signed upgrade",
+        "api": 26,
+        "abi": "x86_64",
+        "checks": {
+          "page_marker_1": true,
+          "page_marker_2": true,
+          "page_marker_3": true,
+          "table": true,
+          "chart_categories": true,
+          "header_footer": true,
+          "orientation": true,
+          "embedded_image": true,
+          "explicit_font": true
+        },
+        "pdf_fonts": [
+          "/BAAAAA+LiberationSerif",
+          "/CAAAAA+Carlito-Bold",
+          "/DAAAAA+Caladea-Regular"
+        ],
+        "no_internet_permission": true,
+        "source_unchanged": true,
+        "not_verified": [
+          "ARM64 device execution",
+          "OLE objects",
+          "Microsoft Word visual reference",
+          "Arbitrary missing fonts",
+          "Production isolated conversion service",
+          "Original signature upgrade"
+        ]
+      }
+    },
+    {
+      "api": 35,
+      "artifact": 16457406276,
+      "artifact_sha256": "2d349a427df9012a7ef02a842837e1f7fc9a198c1cb5fab7758b7cbad381e23c",
+      "probe": {
+        "internetPermission": false,
+        "api": 35,
+        "abi": "x86_64",
+        "pageRectangles": "284, 284, 12240, 15840; 284, 16408, 12240, 15840; 284, 32532, 15840, 12240",
+        "originalUnchanged": true,
+        "sourceSha256": "06494a9aa3798705051df76200632f0b48e03615466384e7003b27b02c5b7d5e",
+        "pdfSha256": "d10264c6790b3b72c4d36d3a6930e6ca34e9eb742f1d3336eb0b99714bfb5cea",
+        "pdfBytes": 29620,
+        "success": true
+      },
+      "verification": {
+        "scope": "Real Android engine probe; not production Prisma integration or signed upgrade",
+        "api": 35,
+        "abi": "x86_64",
+        "checks": {
+          "page_marker_1": true,
+          "page_marker_2": true,
+          "page_marker_3": true,
+          "table": true,
+          "chart_categories": true,
+          "header_footer": true,
+          "orientation": true,
+          "embedded_image": true,
+          "explicit_font": true
+        },
+        "pdf_fonts": [
+          "/BAAAAA+LiberationSerif",
+          "/CAAAAA+Carlito-Bold",
+          "/DAAAAA+Caladea-Regular"
+        ],
+        "no_internet_permission": true,
+        "source_unchanged": true,
+        "not_verified": [
+          "ARM64 device execution",
+          "OLE objects",
+          "Microsoft Word visual reference",
+          "Arbitrary missing fonts",
+          "Production isolated conversion service",
+          "Original signature upgrade"
+        ]
+      }
+    }
+  ]
+}

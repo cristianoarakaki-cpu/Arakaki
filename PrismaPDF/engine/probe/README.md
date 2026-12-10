@@ -22,8 +22,12 @@ LibreOffice Viewer 26.2.7.3, F-Droid oficial:
 5. Compara o hash original, confirma permissão de rede negada, apaga a cópia temporária de entrada e grava PDF/relatório de prova.
 6. O host verifica páginas, textos, tabela, categorias do gráfico, imagem, orientação e presença da fonte explícita. Executa em emuladores x86_64 API 26 e 35.
 
-Sem simular conversão ou usar uma renderização HTML. Erros nativos, timeout, falta de fonte e diferenças de paginação falham o workflow. Os artifacts contêm somente relatórios, logs e PDF sintético, não APK assinado nem `.so`.
+Sem simular conversão ou usar uma renderização HTML. Erros nativos, timeout, ausência da fonte explícita esperada e diferenças da paginação sintética falham o workflow. Não detecta todas as substituições de fonte. Os artifacts contêm somente relatórios, logs e PDF sintético, não APK assinado nem `.so`.
 
 ## Limites que permanecem
 
 Este teste não integra ainda a conversão ao WebView do Prisma, não valida serviço de produção isolado/restrição de rede em app com INTERNET, ARM64 físico, gráficos OLE ou referência visual do Microsoft Word. Não restaura a chave original de assinatura. O app estável, suas preferências/biblioteca e update.json não são modificados.
+
+## Seleção com o PDF nativo
+
+`selection_test.cjs` entrega o PDF real da prova a `PrismaWord.openPdf` explicitamente. Não cria um adaptador DOCX fictício. Confere seis seleções pelo texto e orientação dos PDFs exportados, miniaturas, zoom, arquivos individuais, biblioteca IndexedDB, cinco interfaces e ausência de solicitações externas. Salvar/compartilhar usam ponte Android simulada no navegador. O relatório distingue esta passagem de dados da integração de produção, ainda pendente.
