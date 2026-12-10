@@ -145,3 +145,11 @@ Removidos slogans e parágrafos explicativos repetidos. Orientações necessári
 Tela inicial com Abrir PDF (selecionar → leitor direto, sem segundo comando) e atalho Scanner para a câmera existente. Cancelar o seletor de PDF não altera a ferramenta atual. Fechar a leitura iniciada pela tela inicial retorna às ferramentas. Aparência e interfaces permanecem acessíveis, e a transferência entre ferramentas continua em memória.
 
 Verificação: mesmos testes de PDFs, OCR, ocultação, scanner, assinaturas e layout com fonte 100–200%; nova cobertura dos atalhos de leitura/câmera e cancelamento, sem salvamento automático.
+
+## Versão 1.15.0 — JPG e PNG
+
+PDF em imagens permite escolher PNG (padrão) ou JPG, qualidade JPG .70/.85/.95 e limite do lado maior de 1400/2200/3200 px. Mantém o limite de ampliação de 3.5× do renderizador: o tamanho real também depende da página. Até 20 páginas escolhidas, com recorte e rotação processados por PDF.js e fundo branco para JPEG. Limite acumulado de 60 MB: interrompe antes de adicionar uma imagem que exceda o total, mantendo disponíveis as páginas já geradas. Canvas é liberado e a página limpa após cada exportação.
+
+Trocar formato, qualidade ou resolução retira os resultados para evitar compartilhar uma configuração anterior. Nome de arquivo aceita extensão JPG/JPEG sem duplicá-la. Testes reais de MIME, assinatura binária, dimensões/proporção, JPEG com rotação/recorte, resolução, tamanho menor no perfil leve e PNG padrão.
+
+Entrega instalável pendente: o ambiente privado anterior foi recriado e a chave de assinatura fixada da versão 1.14.0 não está disponível. Não foi gerada outra chave, nem alterada a identidade do app ou o canal público de atualização. O APK de validação não é instalável como atualização até restaurar a assinatura original.
