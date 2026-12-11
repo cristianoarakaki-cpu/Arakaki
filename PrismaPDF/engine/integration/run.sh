@@ -25,7 +25,7 @@ python3 - "$WORK/evidence/avds.txt" <<'PY_AVD_CHECK'
 import pathlib,sys
 assert 'prisma-engine' in pathlib.Path(sys.argv[1]).read_text().splitlines(),'Emulator cannot see AVD'
 PY_AVD_CHECK
-"$EMULATOR" -avd prisma-engine -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -camera-back none -camera-front none > "$WORK/evidence/emulator.log" 2>&1 &
+"$EMULATOR" -avd prisma-engine -memory 4096 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -camera-back none -camera-front none > "$WORK/evidence/emulator.log" 2>&1 &
 EMULATOR_PID=$!
 trap 'timeout 20s adb logcat -d > "$WORK/evidence/logcat.txt" 2>&1 || true; kill "$EMULATOR_PID" 2>/dev/null || true' EXIT
 timeout 90s adb wait-for-device

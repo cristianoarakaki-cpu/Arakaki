@@ -21,6 +21,7 @@ with zipfile.ZipFile(p/'fixture.docx') as source,zipfile.ZipFile(p/'missing-font
   out.writestr(name,data)
 PY_FONT
 cp PrismaPDF/engine/integration/test.js "$WORK/test-assets/test.js"
+cp PrismaPDF/engine/integration/large-fixtures.js "$WORK/test-assets/large-fixtures.js"
 javac --release 8 -classpath "$PLATFORM" -d "$WORK/test-classes" PrismaPDF/engine/integration/TestInstrumentation.java
 "$BT/d8" --lib "$PLATFORM" --min-api 26 --output "$WORK/test-dex" "$WORK/test-classes/com/arakaki/prismapdf/test/TestInstrumentation.class"
 "$BT/aapt2" link --manifest PrismaPDF/engine/integration/AndroidManifest.xml -I "$PLATFORM" -A "$WORK/test-assets" -o "$WORK/test-raw.apk"

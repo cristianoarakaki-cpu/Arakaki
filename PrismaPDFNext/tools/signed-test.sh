@@ -11,6 +11,7 @@ python3 -m venv "$WORK/test-python"
 PRISMA_DOCX_FIXTURE_DIR="$WORK/fixture" "$WORK/test-python/bin/python" "$STAGE/PrismaPDF/tools/docx/desktop_probe.py" --fixture-only
 cp "$WORK/fixture/fixture.docx" "$WORK/test-assets/fixture.docx"
 cp "$STAGE/PrismaPDF/engine/integration/test.js" "$WORK/test-assets/test.js"
+cp "$STAGE/PrismaPDF/engine/integration/large-fixtures.js" "$WORK/test-assets/large-fixtures.js"
 python3 - "$WORK/test-assets" <<'PY'
 import pathlib,sys,zipfile
 p=pathlib.Path(sys.argv[1])

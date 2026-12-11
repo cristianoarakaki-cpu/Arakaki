@@ -1,10 +1,10 @@
 {
   "packageName": "com.arakaki.prismapdf.next",
   "applicationLabel": "Prisma PDF",
-  "versionName": "1.15.1",
-  "versionCode": 19,
+  "versionName": "1.15.2",
+  "versionCode": 20,
   "channelPath": "PrismaPDFNext/update.json",
   "tagPrefix": "prisma-next-v",
   "sourceBranch": "prisma-pdf-v1.15.0-docx",
-  "notes": "Nome restaurado para Prisma PDF. Mesma assinatura da edição 1.15.0, com ferramentas offline, biblioteca, configurações e atualização pelo aplicativo preservadas."
+  "notes": "Removidos os limites fixos de 25 MB e 60 MB para PDF e DOCX, incluindo biblioteca e conversão. Salvamento e compartilhamento em blocos. A capacidade de processamento depende da memória e do espaço disponíveis no aparelho."
 }
