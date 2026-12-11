@@ -1,6 +1,6 @@
 # Prisma PDF
 
-Edição independente autorizada pelo proprietário após perda da chave da edição antiga. Pacote `com.arakaki.prismapdf.next`, rótulo Android **Prisma PDF**, versão 1.16.1/code22. Pode coexistir com `com.arakaki.prismapdf`; as bibliotecas são separadas e não são migradas automaticamente. Não desinstale a edição antiga antes de guardar fora dela os documentos que deseja manter.
+Edição independente autorizada pelo proprietário após perda da chave da edição antiga. Pacote `com.arakaki.prismapdf.next`, rótulo Android **Prisma PDF**, versão 1.16.2/code23. Pode coexistir com `com.arakaki.prismapdf`; as bibliotecas são separadas e não são migradas automaticamente. Não desinstale a edição antiga antes de guardar fora dela os documentos que deseja manter.
 
 O motor Office (DOCX/XLSX) e todas as ferramentas vêm da implementação na branch `prisma-pdf-v1.15.0-docx`. `tools/prepare.py` monta uma cópia temporária da árvore PrismaPDF com application ID, provider, rótulo e canal independentes. Classes Java/JNI mantêm seu namespace técnico. Arquivos, preferências, distribuição e canal da versão antiga não são substituídos.
 
@@ -42,3 +42,8 @@ Auditoria e evidências: `docs/excel-1.16.0.md` e `docs/excel-1.16.0.json`. O fi
 Planilhas XLSX com vínculos a outras pastas de trabalho podem usar os valores de fórmulas já salvos, sem abrir os arquivos vinculados. Uma cópia temporária remove os vínculos e conserva os valores para impressão; o original permanece intacto. O app avisa que os vínculos não foram atualizados. Fórmulas sem valores salvos exigem calcular/salvar no Excel antes de converter. Outros conteúdos externos continuam recusados.
 
 Detalhes e testes executados: `docs/cached-workbooks-1.16.1.md` e `docs/cached-workbooks-1.16.1.json`.
+
+
+## Motor após atualização na 1.16.2
+
+Corrigido `symlink failed: EEXIST` quando o vínculo das bibliotecas nativas aponta para uma instalação antiga. O reparo usa identificação do próprio link e substituição atômica, preservando documentos, preferências e biblioteca. A publicação inclui atualização do APK assinado anterior para o novo APK e testes reais de Word/Excel após a troca. Detalhes e resultados: `docs/native-link-1.16.2.md` e `docs/native-link-1.16.2.json`.
