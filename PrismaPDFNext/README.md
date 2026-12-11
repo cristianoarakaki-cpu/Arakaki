@@ -1,6 +1,6 @@
 # Prisma PDF
 
-Edição independente autorizada pelo proprietário após perda da chave da edição antiga. Pacote `com.arakaki.prismapdf.next`, rótulo Android **Prisma PDF**, versão 1.16.0/code21. Pode coexistir com `com.arakaki.prismapdf`; as bibliotecas são separadas e não são migradas automaticamente. Não desinstale a edição antiga antes de guardar fora dela os documentos que deseja manter.
+Edição independente autorizada pelo proprietário após perda da chave da edição antiga. Pacote `com.arakaki.prismapdf.next`, rótulo Android **Prisma PDF**, versão 1.16.1/code22. Pode coexistir com `com.arakaki.prismapdf`; as bibliotecas são separadas e não são migradas automaticamente. Não desinstale a edição antiga antes de guardar fora dela os documentos que deseja manter.
 
 O motor Office (DOCX/XLSX) e todas as ferramentas vêm da implementação na branch `prisma-pdf-v1.15.0-docx`. `tools/prepare.py` monta uma cópia temporária da árvore PrismaPDF com application ID, provider, rótulo e canal independentes. Classes Java/JNI mantêm seu namespace técnico. Arquivos, preferências, distribuição e canal da versão antiga não são substituídos.
 
@@ -35,3 +35,10 @@ Evidência executada: docs/large-files-1.15.2.json. DOCX acima de 25 MiB, PDF v�
 **Excel para PDF — Extrair páginas** aceita XLSX e usa o LibreOfficeKit embarcado, sem envio de planilhas a servidores. A conversão segue áreas de impressão e paginação das abas. Miniaturas, ampliação, seis modos de seleção, PDF único/individual, leitura, salvamento, compartilhamento e biblioteca usam o fluxo já existente do Word. Abas extensas podem gerar várias páginas. XLS antigo, macros e arquivos cifrados não são aceitos.
 
 Auditoria e evidências: `docs/excel-1.16.0.md` e `docs/excel-1.16.0.json`. O fixture contém três abas, tabela, fórmula SUM, gráfico, imagem, cabeçalhos/rodapés e orientação mista. Não se declara comparação universal com o Microsoft Excel nem teste em aparelho físico.
+
+
+## Vínculos de planilhas na 1.16.1
+
+Planilhas XLSX com vínculos a outras pastas de trabalho podem usar os valores de fórmulas já salvos, sem abrir os arquivos vinculados. Uma cópia temporária remove os vínculos e conserva os valores para impressão; o original permanece intacto. O app avisa que os vínculos não foram atualizados. Fórmulas sem valores salvos exigem calcular/salvar no Excel antes de converter. Outros conteúdos externos continuam recusados.
+
+Detalhes e testes executados: `docs/cached-workbooks-1.16.1.md` e `docs/cached-workbooks-1.16.1.json`.
