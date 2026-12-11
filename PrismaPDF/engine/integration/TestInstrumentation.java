@@ -10,9 +10,19 @@ public final class TestInstrumentation extends Instrumentation {
  private static byte[] read(File file)throws Exception{try(InputStream in=new FileInputStream(file);ByteArrayOutputStream out=new ByteArrayOutputStream()){byte[] b=new byte[32768];int n;while((n=in.read(b))!=-1)out.write(b,0,n);return out.toByteArray();}}
  private static void remove(File file){File[] children=file.listFiles();if(children!=null)for(File f:children)remove(f);file.delete();}
  private byte[] asset(String name)throws Exception{try(InputStream in=getContext().getAssets().open(name);ByteArrayOutputStream out=new ByteArrayOutputStream()){byte[] b=new byte[32768];int n;while((n=in.read(b))!=-1)out.write(b,0,n);return out.toByteArray();}}
+ private void relationshipValidation()throws Exception{
+  Class<?> validator=Class.forName("com.arakaki.prismapdf.DocxValidation",true,getTargetContext().getClassLoader());java.lang.reflect.Method check=validator.getDeclaredMethod("check",File.class,boolean.class);check.setAccessible(true);
+  String[] targets={"/xl/worksheets/sheet1.xml","worksheets/sheet1.xml","https://example.invalid/sheet.xml","//example.invalid/sheet.xml","/sdcard/private.xml","../../../outside.xml","worksheets/sheet1.xml"};
+  for(int i=0;i<targets.length;i++){
+   File file=new File(getTargetContext().getCacheDir(),"relationship-test.xlsx");try(java.util.zip.ZipOutputStream out=new java.util.zip.ZipOutputStream(new FileOutputStream(file))){
+    String[] names={"[Content_Types].xml","xl/workbook.xml","xl/worksheets/sheet1.xml","xl/_rels/workbook.xml.rels"};for(String name:names){out.putNextEntry(new java.util.zip.ZipEntry(name));String content=name.endsWith(".rels")?"<Relationships><Relationship Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet' Target='"+targets[i]+"'"+(i==6?" TargetMode='External'":"")+"/></Relationships>":"<root/>";out.write(content.getBytes(java.nio.charset.StandardCharsets.UTF_8));out.closeEntry();}}
+   boolean accepted=true;try{check.invoke(null,file,true);}catch(java.lang.reflect.InvocationTargetException e){accepted=false;}finally{file.delete();}if(accepted!=(i<2))throw new IOException("Relationship validation case "+i);
+  }
+ }
  @Override public void onStart(){JSONObject report=new JSONObject();int code=Activity.RESULT_CANCELED;try{
+  relationshipValidation();
   if(Build.VERSION.SDK_INT==26){
-   JSONObject checks=new JSONObject();
+   JSONObject checks=new JSONObject().put("office_relationship_boundary_7_cases",true);
    for(String kind:new String[]{"word","excel"}){
     String token=java.util.UUID.randomUUID().toString(),extension=kind.equals("excel")?"xlsx":"docx";File job=new File(getTargetContext().getCacheDir(),"docx/"+token);if(!job.mkdirs())throw new IOException("Cannot create job");try(OutputStream out=new FileOutputStream(new File(job,"input."+extension))){out.write(asset("fixture."+extension));}
     getTargetContext().startActivity(new Intent().setClassName(getTargetContext().getPackageName(),"com.arakaki.prismapdf.DocxActivity").putExtra("job",token).putExtra("kind",kind).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
@@ -31,7 +41,7 @@ public final class TestInstrumentation extends Instrumentation {
   waitJs("!!window.nativeE2E?.waitingForImport || !!window.nativeE2E?.done",180);
   if("true".equals(js("!!window.nativeE2E.waitingForImport"))){String token=js("nativeE2E.importToken");File[] files=new File(getTargetContext().getCacheDir(),"exports").listFiles();File source=null;if(files!=null)for(File f:files)if(f.getName().startsWith(token+"-"))source=f;if(source==null)throw new IOException("Large PDF source missing");android.net.Uri uri=android.net.Uri.parse("content://"+getTargetContext().getPackageName()+".files/"+android.net.Uri.encode(source.getName()));java.lang.reflect.Method receive=activity.getClass().getDeclaredMethod("receive",Intent.class);receive.setAccessible(true);receive.invoke(activity,new Intent(Intent.ACTION_VIEW).setDataAndType(uri,"application/pdf"));}
   waitJs("!!window.nativeE2E?.done",180);
-  report=new JSONObject(js("JSON.stringify(nativeE2E.report)"));if(!report.getBoolean("success"))throw new IOException(report.toString());
+  report=new JSONObject(js("JSON.stringify(nativeE2E.report)"));report.getJSONObject("checks").put("office_relationship_boundary_7_cases",true);if(!report.getBoolean("success"))throw new IOException(report.toString());
   File root=new File(getTargetContext().getCacheDir(),"docx");String[] remains=root.list();if(remains!=null&&remains.length>0)throw new IOException("Temporary DOCX jobs remain");report.put("temporary_jobs_removed",true);File[] exports=new File(getTargetContext().getCacheDir(),"exports").listFiles();if(exports!=null&&exports.length!=0)throw new IOException("Aborted exports remain");report.put("temporary_exports_removed",true);File[] imports=new File(getTargetContext().getCacheDir(),"imports").listFiles();if(imports!=null&&imports.length!=0)throw new IOException("Imported temporary files remain");report.put("temporary_imports_removed",true);report.put("api",Build.VERSION.SDK_INT);report.put("abi",Build.SUPPORTED_ABIS[0]);
   String encoded=js("nativeE2E.pdf");try(OutputStream out=new FileOutputStream(new File(getTargetContext().getFilesDir(),"integration.pdf"))){out.write(android.util.Base64.decode(encoded,0));}
   try(OutputStream out=new FileOutputStream(new File(getTargetContext().getFilesDir(),"excel-integration.pdf"))){out.write(android.util.Base64.decode(js("nativeE2E.excelPdf"),0));}
