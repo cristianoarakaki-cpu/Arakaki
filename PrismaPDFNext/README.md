@@ -1,6 +1,6 @@
-# Prisma PDF Novo
+# Prisma PDF
 
-Edição independente autorizada pelo proprietário após perda da chave da edição antiga. Pacote `com.arakaki.prismapdf.next`, rótulo Android **Prisma PDF Novo**, versão 1.15.0/code18. Pode coexistir com `com.arakaki.prismapdf`; as bibliotecas são separadas e não são migradas automaticamente. Não desinstale a edição antiga antes de guardar fora dela os documentos que deseja manter.
+Edição independente autorizada pelo proprietário após perda da chave da edição antiga. Pacote `com.arakaki.prismapdf.next`, rótulo Android **Prisma PDF**, versão 1.15.1/code19. Pode coexistir com `com.arakaki.prismapdf`; as bibliotecas são separadas e não são migradas automaticamente. Não desinstale a edição antiga antes de guardar fora dela os documentos que deseja manter.
 
 O motor DOCX e todas as ferramentas vêm da implementação na branch `prisma-pdf-v1.15.0-docx`. `tools/prepare.py` monta uma cópia temporária da árvore PrismaPDF com application ID, provider, rótulo e canal independentes. Classes Java/JNI mantêm seu namespace técnico. Arquivos, preferências, distribuição e canal da versão antiga não são substituídos.
 

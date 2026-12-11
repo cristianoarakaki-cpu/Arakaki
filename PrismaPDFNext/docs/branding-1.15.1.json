@@ -1,0 +1,14 @@
+{
+  "versionName": "1.15.1",
+  "versionCode": 19,
+  "applicationLabel": "Prisma PDF",
+  "packageName": "com.arakaki.prismapdf.next",
+  "certificateSha256": "bcf0d8c1858e693e28741ad96013ad9f4a214f96fa97bf81cf79a5d5ad6c8924",
+  "sha256": "a95bc4883f5712c8b3ff05011b7e96ce0748c5c6c87155bd7fa7a00444691ee7",
+  "downloadUrl": "https://github.com/cristianoarakaki-cpu/Arakaki/releases/download/prisma-next-v1.15.1/Prisma-PDF.apk",
+  "buildRun": 48773617697,
+  "publicationRun": 48774812749,
+  "compiledManifestLabelVerified": true,
+  "signedReleaseTests": "success",
+  "publishedDownloadVerifiedBeforeChannelActivation": true
+}
