@@ -14,10 +14,10 @@ def prepare():
  config,request=info();run=api('actions/runs/'+str(request['buildRun']));assert run['conclusion']=='success' and run['head_sha']==request['sourceCommit'] and run['name']=='Prisma PDF Novo - compilar e testar'
  for i in range(4):gh('run','download',str(request['buildRun']),'--repo',REPO,'--name',f'Prisma-Next-Part-{i}','--dir',str(WORK/'parts'))
  gh('run','download',str(request['buildRun']),'--repo',REPO,'--name','Prisma-Next-Build-Evidence','--dir',str(WORK/'parts'))
- parts=json.loads((WORK/'parts/parts.json').read_text());data=bytearray()
+ parts=json.loads(next((WORK/'parts').rglob('parts.json')).read_text());data=bytearray()
  for i,item in enumerate(parts):
   assert item['name']==f'candidate.part{i:03d}';body=(WORK/'parts'/item['name']).read_bytes();assert len(body)==item['size'] and hashlib.sha256(body).hexdigest()==item['sha256'];data.extend(body)
- proof=json.loads((WORK/'parts/candidate-evidence.json').read_text());assert hashlib.sha256(data).hexdigest()==proof['sha256'] and proof['packageName']==config['packageName'] and proof['unsigned'] and not proof['debuggable'];(WORK/'unsigned.apk').write_bytes(data)
+ proof=json.loads(next((WORK/'parts').rglob('candidate-evidence.json')).read_text());assert hashlib.sha256(data).hexdigest()==proof['sha256'] and proof['packageName']==config['packageName'] and proof['unsigned'] and not proof['debuggable'];(WORK/'unsigned.apk').write_bytes(data)
  key=rsa.generate_private_key(public_exponent=65537,key_size=3072);private=WORK/'ephemeral-private.pem';private.write_bytes(key.private_bytes(serialization.Encoding.PEM,serialization.PrivateFormat.PKCS8,serialization.NoEncryption()));private.chmod(0o600)
  public=key.public_key().public_bytes(serialization.Encoding.PEM,serialization.PublicFormat.SubjectPublicKeyInfo).decode();handshake=dict(runId=int(os.environ['GITHUB_RUN_ID']),packageName=config['packageName'],certificateSha256=(ROOT/'signing/certificate.sha256').read_text().strip(),sourceCommit=request['sourceCommit'],unsignedSha256=proof['sha256'],publicKey=public)
  (WORK/'handshake.json').write_text(json.dumps(handshake,indent=2)+'\n');print('Candidate verified; ephemeral public handshake ready.')
@@ -48,6 +48,7 @@ def publish():
  gh('release','edit',tag,'--repo',REPO,'--draft=false','--latest=false');gh('release','download',tag,'--repo',REPO,'--pattern','Prisma-PDF.apk','--dir',str(WORK/'remote-public'));assert hashlib.sha256((WORK/'remote-public/Prisma-PDF.apk').read_bytes()).hexdigest()==release['sha256']
  # Activate ONLY the independent channel AFTER the published asset is downloaded/verified.
  path=config['channelPath'];r=subprocess.run(['gh','api','repos/'+REPO+'/contents/'+path+'?ref=main'],capture_output=True);body=dict(message='Publicar canal independente Prisma PDF Novo '+config['versionName'],branch='main',content=base64.b64encode((WORK/'update.json').read_bytes()).decode())
+ if r.returncode and b'HTTP 404' not in r.stderr:raise RuntimeError('Could not inspect independent channel')
  if r.returncode==0:
   current=json.loads(r.stdout);old=json.loads(base64.b64decode(current['content']));assert old['packageName']==release['packageName'] and old['versionCode']<release['versionCode'];body['sha']=current['sha']
  payload=WORK/'channel-request.json';payload.write_text(json.dumps(body));gh('api','--method','PUT','repos/'+REPO+'/contents/'+path,'--input',str(payload));(WORK/'published-evidence.json').write_text(json.dumps(dict(release=release,published_download_verified=True,independent_channel_updated=True,old_channel_modified=False),indent=2)+'\n');print('Public release download verified; independent update channel activated.')

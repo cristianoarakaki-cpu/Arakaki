@@ -1,0 +1,21 @@
+# Prisma PDF Novo
+
+Edição independente autorizada pelo proprietário após perda da chave da edição antiga. Pacote `com.arakaki.prismapdf.next`, rótulo Android **Prisma PDF Novo**, versão 1.15.0/code18. Pode coexistir com `com.arakaki.prismapdf`; as bibliotecas são separadas e não são migradas automaticamente. Não desinstale a edição antiga antes de guardar fora dela os documentos que deseja manter.
+
+O motor DOCX e todas as ferramentas vêm da implementação na branch `prisma-pdf-v1.15.0-docx`. `tools/prepare.py` monta uma cópia temporária da árvore PrismaPDF com application ID, provider, rótulo e canal independentes. Classes Java/JNI mantêm seu namespace técnico. Arquivos, preferências, distribuição e canal da versão antiga não são substituídos.
+
+Compilação padrão ARM64. Android 8+ com WebView atualizado. A imagem de teste API26 tem WebView69 e testa somente a Activity nativa; os testes completos da interface ocorrem em API35. Documentos com fontes ausentes reportadas pelo motor são recusados. Não há garantia universal de fidelidade ao Word para OLE/fontes/layout arbitrários.
+
+## Identidade e recuperação
+
+Certificado permanente novo: `signing/certificate.sha256`. `signing/key.enc.json` contém somente um backup AES-GCM/scrypt criptografado; a senha e o material de recuperação ficam em registro privado do proprietário, cujo acesso exclusivo foi verificado. A chave/senha em texto claro não ficam no APK, repositório, logs ou artifacts públicos. Não gere outra chave quando o backup existir. O certificado antigo permanece preservado.
+
+## Publicação
+
+1. A Action **Prisma PDF Novo - compilar e testar** compila/verifica o candidato e executa DOCX, fontes, biblioteca, cancelamento e reconversão.
+2. `release-request.json` fixa uma execução aprovada e seu commit. O publicador exige sucesso dessa execução e valida hashes das partes do APK.
+3. O runner gera um par RSA efêmero. Somente a chave pública sai dele. O coordenador cifra o material de assinatura com AES-GCM e RSA-OAEP para aquela execução; o Git recebe somente o envelope cifrado associado ao run ID e ao hash do APK. A chave privada efêmera permanece no runner e é removida ao finalizar.
+4. A chave recuperada precisa corresponder ao certificado fixado. O APK é assinado, verificado e testado novamente em emulador usando o APK real de release e instrumentação com o mesmo certificado.
+5. O APK é publicado em GitHub Releases com prefixo `prisma-next-v`. O download público é conferido por SHA-256 antes de criar/atualizar **somente** `main/PrismaPDFNext/update.json`.
+
+A confirmação de instalação continua sendo feita pelo Android. A edição antiga não recebe este canal. Publicação pode ser coordenada pelo assistente com o backup privado; não se promete assinatura completamente autônoma sem acesso autorizado a esse backup.
