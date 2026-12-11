@@ -1,6 +1,6 @@
 # Prisma PDF
 
-Edição independente autorizada pelo proprietário após perda da chave da edição antiga. Pacote `com.arakaki.prismapdf.next`, rótulo Android **Prisma PDF**, versão 1.15.1/code19. Pode coexistir com `com.arakaki.prismapdf`; as bibliotecas são separadas e não são migradas automaticamente. Não desinstale a edição antiga antes de guardar fora dela os documentos que deseja manter.
+Edição independente autorizada pelo proprietário após perda da chave da edição antiga. Pacote `com.arakaki.prismapdf.next`, rótulo Android **Prisma PDF**, versão 1.15.2/code20. Pode coexistir com `com.arakaki.prismapdf`; as bibliotecas são separadas e não são migradas automaticamente. Não desinstale a edição antiga antes de guardar fora dela os documentos que deseja manter.
 
 O motor DOCX e todas as ferramentas vêm da implementação na branch `prisma-pdf-v1.15.0-docx`. `tools/prepare.py` monta uma cópia temporária da árvore PrismaPDF com application ID, provider, rótulo e canal independentes. Classes Java/JNI mantêm seu namespace técnico. Arquivos, preferências, distribuição e canal da versão antiga não são substituídos.
 
@@ -19,3 +19,12 @@ Certificado permanente novo: `signing/certificate.sha256`. `signing/key.enc.json
 5. O APK é publicado em GitHub Releases com prefixo `prisma-next-v`. O download público é conferido por SHA-256 antes de criar/atualizar **somente** `main/PrismaPDFNext/update.json`.
 
 A confirmação de instalação continua sendo feita pelo Android. A edição antiga não recebe este canal. Publicação pode ser coordenada pelo assistente com o backup privado; não se promete assinatura completamente autônoma sem acesso autorizado a esse backup.
+
+
+## Arquivos grandes na 1.15.2
+
+Removidos os limites fixos de 25/60 MB para PDF/DOCX na entrada, na biblioteca, na continuidade entre ferramentas e nos resultados. Importação nativa de PDF passa por cache privado e URL local temporária; salvamento/compartilhamento usam blocos em arquivo, sem Base64 do documento inteiro na ponte. Temporários são removidos ao concluir, falhar ou cancelar.
+
+A capacidade efetiva depende de memória e espaço livres. Continuam as validações de formato, proteção contra expansão anormal de ZIP e limites de páginas/quantidade por operação. A atualização renova somente o cache de recursos do WebView, preservando IndexedDB e preferências; a preservação foi testada no APK.
+
+Evidência executada: docs/large-files-1.15.2.json. DOCX acima de 25 MiB, PDF válido acima de 60 MiB e transferência binária nativa de 108 MiB passaram nos testes. A transferência binária não é um teste de renderização de PDF de 108 MiB. O APK ARM64 assinado foi testado sob tradução ARM no Android 15 x86_64; não se declara execução física em todos os aparelhos.
