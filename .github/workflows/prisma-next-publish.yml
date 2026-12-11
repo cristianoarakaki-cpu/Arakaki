@@ -1,0 +1,61 @@
+name: Prisma PDF Novo - assinar e publicar
+on:
+  push:
+    branches: [prisma-pdf-v1.15.0-docx]
+    paths: ['PrismaPDFNext/release-request.json']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: prisma-next-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Preparar ferramentas e verificar build aprovado
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -m pip install cryptography==46.0.3
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0' platform-tools emulator 'system-images;android-35;google_apis;x86_64'
+          sudo chmod 666 /dev/kvm
+          python3 PrismaPDFNext/tools/publish.py prepare
+      - name: Publicar somente a chave pública efêmera
+        uses: actions/upload-artifact@v4
+        with:
+          name: Prisma-Next-Signing-Handshake
+          path: ${{ runner.temp }}/prisma-next-publish/handshake.json
+          retention-days: 1
+      - name: Receber chave criptografada para este runner e assinar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 PrismaPDFNext/tools/publish.py receive
+      - name: Testar o APK de release assinado no Android 15
+        timeout-minutes: 10
+        run: bash PrismaPDFNext/tools/signed-test.sh
+      - name: Publicar e verificar download antes de ativar canal separado
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 PrismaPDFNext/tools/publish.py publish
+      - name: Evidências públicas sem material de assinatura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Prisma-Next-Publication-Evidence
+          path: |
+            ${{ runner.temp }}/prisma-next-publish/signing-evidence.json
+            ${{ runner.temp }}/prisma-next-publish/published-evidence.json
+            ${{ runner.temp }}/prisma-next-publish/evidence/
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Remover material privado e temporário
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP/prisma-next-publish/ephemeral-private.pem" "$RUNNER_TEMP/prisma-next-publish/signing.p12" "$RUNNER_TEMP/prisma-next-publish/signing-state.json"

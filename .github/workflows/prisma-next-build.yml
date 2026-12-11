@@ -2,7 +2,7 @@ name: Prisma PDF Novo - compilar e testar
 on:
   push:
     branches: [prisma-pdf-v1.15.0-docx]
-    paths: ['PrismaPDFNext/config.json', 'PrismaPDFNext/tools/prepare.py', '.github/workflows/prisma-next-build.yml']
+    paths: ['PrismaPDF/src/**', 'PrismaPDF/assets/**', 'PrismaPDF/engine/**', 'PrismaPDFNext/config.json', 'PrismaPDFNext/tools/prepare.py', '.github/workflows/prisma-next-build.yml']
   workflow_dispatch:
 permissions:
   contents: read
