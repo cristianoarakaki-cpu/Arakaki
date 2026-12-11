@@ -43,7 +43,7 @@ timeout 15s adb shell settings put global verifier_verify_adb_installs 0
 timeout 15s adb shell settings put global package_verifier_enable 0
 timeout 180s adb install --no-streaming -r "$WORK/app-test-only.apk"
 timeout 60s adb install --no-streaming -r "$WORK/instrumentation.apk"
-timeout 240s adb shell am instrument -w com.arakaki.prismapdf.test/.TestInstrumentation > "$WORK/evidence/instrumentation.txt" 2>&1
+timeout 420s adb shell am instrument -w com.arakaki.prismapdf.test/.TestInstrumentation > "$WORK/evidence/instrumentation.txt" 2>&1
 cat "$WORK/evidence/instrumentation.txt"
 timeout 20s adb exec-out run-as "$PACKAGE" cat files/integration.json > "$WORK/evidence/integration.json"
 python3 - "$WORK/evidence/integration.json" <<'PY_CHECK'
@@ -58,3 +58,15 @@ r=PdfReader(sys.argv[1]);assert len(r.pages)==3
 for i,p in enumerate(r.pages):assert 'PRISMA_DOCX_PG'+str(i+1) in p.extract_text()
 assert r.pages[2].mediabox.width>r.pages[2].mediabox.height
 PY_PDF
+
+timeout 20s adb exec-out run-as "$PACKAGE" cat files/excel-integration.pdf > "$WORK/evidence/excel-integration.pdf"
+"$WORK/fixture-python/bin/python" - "$WORK/evidence/excel-integration.pdf" <<'PY_EXCEL'
+import sys
+from pypdf import PdfReader
+r=PdfReader(sys.argv[1]);assert len(r.pages)==3
+for i,p in enumerate(r.pages):
+ t=p.extract_text();assert 'PRISMA_XLSX_PG'+str(i+1) in t,(i,t);assert 'HEADER_XLSX' in t;assert 'FOOTER_XLSX' in t
+ assert (p.mediabox.width>p.mediabox.height)==(i==2)
+t=r.pages[0].extract_text();assert 'SUM_RESULT' in t and '30' in t and 'CATEGORY_A' in t and 'CATEGORY_B' in t,t
+print('Real Calc PDF: three sheets, print areas, formula, table, headers and mixed orientation verified.')
+PY_EXCEL

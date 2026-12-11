@@ -7,9 +7,10 @@ BT="$ANDROID_HOME/build-tools/35.0.0"
 PLATFORM="$ANDROID_HOME/platforms/android-35/android.jar"
 mkdir -p "$WORK/test-assets" "$WORK/test-classes" "$WORK/test-dex" "$WORK/fixture"
 python3 -m venv "$WORK/test-python"
-"$WORK/test-python/bin/pip" -q install python-docx==1.2.0 Pillow==12.0.0 pypdf==6.1.1
+"$WORK/test-python/bin/pip" -q install python-docx==1.2.0 Pillow==12.0.0 pypdf==6.1.1 openpyxl==3.1.5
 PRISMA_DOCX_FIXTURE_DIR="$WORK/fixture" "$WORK/test-python/bin/python" "$STAGE/PrismaPDF/tools/docx/desktop_probe.py" --fixture-only
 cp "$WORK/fixture/fixture.docx" "$WORK/test-assets/fixture.docx"
+"$WORK/test-python/bin/python" "$STAGE/PrismaPDF/tools/docx/excel_fixture.py" "$WORK/test-assets/fixture.xlsx"
 cp "$STAGE/PrismaPDF/engine/integration/test.js" "$WORK/test-assets/test.js"
 cp "$STAGE/PrismaPDF/engine/integration/large-fixtures.js" "$WORK/test-assets/large-fixtures.js"
 python3 - "$WORK/test-assets" <<'PY'

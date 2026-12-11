@@ -8,9 +8,10 @@ PLATFORM="$ANDROID_HOME/platforms/android-35/android.jar"
 PRISMA_INTEGRATION_TEST=1 PRISMA_DOCX_ABI=x86_64 bash PrismaPDF/build.sh verify
 mkdir -p "$WORK/test-classes" "$WORK/test-dex" "$WORK/test-assets" "$WORK/evidence"
 python3 -m venv "$WORK/fixture-python"
-"$WORK/fixture-python/bin/pip" -q install python-docx==1.2.0 Pillow==12.0.0 pypdf==6.1.1
+"$WORK/fixture-python/bin/pip" -q install python-docx==1.2.0 Pillow==12.0.0 pypdf==6.1.1 openpyxl==3.1.5
 PRISMA_DOCX_FIXTURE_DIR="$WORK/fixture" "$WORK/fixture-python/bin/python" PrismaPDF/tools/docx/desktop_probe.py --fixture-only
 cp "$WORK/fixture/fixture.docx" "$WORK/test-assets/fixture.docx"
+"$WORK/fixture-python/bin/python" PrismaPDF/tools/docx/excel_fixture.py "$WORK/test-assets/fixture.xlsx"
 python3 - "$WORK/test-assets" <<'PY_FONT'
 import pathlib,sys,zipfile
 p=pathlib.Path(sys.argv[1])

@@ -35,6 +35,7 @@ public class MainActivity extends Activity {
  @JavascriptInterface public void exportAbort(String token){exports.abort(token);}
 
  @JavascriptInterface public boolean docxSupported(){return docx!=null&&docx.supported();}
+ @JavascriptInterface public String officeBegin(String kind){return docx.begin(kind);}
  @JavascriptInterface public String docxBegin(){return docx.begin();}
  @JavascriptInterface public boolean docxAppend(String id,String data){return docx.append(id,data);}
  @JavascriptInterface public void docxStart(String id){docx.start(id);}

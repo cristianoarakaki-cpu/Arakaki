@@ -21,3 +21,10 @@ for name,data,expected in cases:
  result=subprocess.run(['node','-e',code,str(ROOT/'assets/docx-core.js'),str(path)],capture_output=True,text=True,check=True);actual=json.loads(result.stdout);assert actual['accepted']==expected,(name,actual);results.append(dict(test=name,passed=True,accepted=actual['accepted']))
 (ROOT/'test-output').mkdir(exist_ok=True);(ROOT/'test-output/docx-container.json').write_text(json.dumps(results,indent=2)+'\n')
 print(f'OK: {len(results)} verificações reais de entrada DOCX, incluindo arquivo válido acima de 25 MB; não equivalem a conversão Word.')
+
+xlsx=docx({'[Content_Types].xml':'<Types/>','_rels/.rels':'<Relationships/>','xl/workbook.xml':'<workbook/>'})
+for name,data,expected in [('xlsx-valid',xlsx,True),('xlsx-wrong-kind',valid,False),('xlsx-truncated',xlsx[:-10],False),('xlsx-encrypted',bytes(protected),False),('xlsx-legacy-xls',bytes.fromhex('d0cf11e0a1b11ae1')+bytes(32),False),('xlsx-macro',docx({'[Content_Types].xml':'x','_rels/.rels':'x','xl/workbook.xml':'x','xl/vbaProject.bin':'macro'}),False),('xlsx-traversal',docx({'[Content_Types].xml':'x','_rels/.rels':'x','xl/workbook.xml':'x','../bad':'x'}),False)]:
+ path=TEMP/(name+'.xlsx');path.write_bytes(data)
+ code="const c=require(process.argv[1]),fs=require('fs');try{c.validate(fs.readFileSync(process.argv[2]),'excel');console.log(JSON.stringify({accepted:true}))}catch(e){console.log(JSON.stringify({accepted:false,message:e.message}))}"
+ actual=json.loads(subprocess.run(['node','-e',code,str(ROOT/'assets/docx-core.js'),str(path)],capture_output=True,text=True,check=True).stdout);assert actual['accepted']==expected,(name,actual);results.append(dict(test=name,passed=True,accepted=actual['accepted']))
+(ROOT/'test-output/docx-container.json').write_text(json.dumps(results,indent=2)+'\n');print(f'OK: {len(results)} verificações de entrada Office (DOCX e XLSX).')
