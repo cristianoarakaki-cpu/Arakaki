@@ -1,0 +1,10 @@
+{
+  "packageName": "com.arakaki.prismapdf.next",
+  "applicationLabel": "Prisma PDF Novo",
+  "versionName": "1.15.0",
+  "versionCode": 18,
+  "channelPath": "PrismaPDFNext/update.json",
+  "tagPrefix": "prisma-next-v",
+  "sourceBranch": "prisma-pdf-v1.15.0-docx",
+  "notes": "Nova edição com assinatura independente. Word para PDF offline, seleção de páginas, miniaturas, bloqueio de rede e de fontes ausentes. Pode coexistir com o Prisma antigo; biblioteca separada. ARM64, Android 8+ com WebView atualizado."
+}

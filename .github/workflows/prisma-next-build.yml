@@ -1,0 +1,105 @@
+name: Prisma PDF Novo - compilar e testar
+on:
+  push:
+    branches: [prisma-pdf-v1.15.0-docx]
+    paths: ['PrismaPDFNext/config.json', 'PrismaPDFNext/tools/prepare.py', '.github/workflows/prisma-next-build.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: prisma-next-build-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Preparar edição independente
+        run: python3 PrismaPDFNext/tools/prepare.py --output "$RUNNER_TEMP/prisma-next"
+      - name: Compilar ARM64 e verificar APK
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0' 'ndk;27.2.12479018'
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
+          cd "$RUNNER_TEMP/prisma-next"
+          bash PrismaPDF/build.sh verify
+          python3 PrismaPDF/docs/docx-v1.15.0/verify_candidate.py PrismaPDF/build/Prisma-PDF-VALIDACAO.apk.unsigned > PrismaPDF/build/candidate-evidence.json
+      - name: Preparar partes e ferramentas públicas para assinatura privada
+        run: |
+          mkdir -p "$RUNNER_TEMP/next-parts" "$RUNNER_TEMP/signing-tools/lib64"
+          python3 - <<'PY'
+          import os,pathlib,hashlib,json
+          temp=pathlib.Path(os.environ['RUNNER_TEMP']);data=(temp/'prisma-next/PrismaPDF/build/Prisma-PDF-VALIDACAO.apk.unsigned').read_bytes();parts=[]
+          for i,start in enumerate(range(0,len(data),24*1024*1024)):
+           body=data[start:start+24*1024*1024];name=f'candidate.part{i:03d}';(temp/'next-parts'/name).write_bytes(body);parts.append(dict(name=name,size=len(body),sha256=hashlib.sha256(body).hexdigest()))
+          (temp/'next-parts/parts.json').write_text(json.dumps(parts,indent=2)+'\n')
+          PY
+          cp "$ANDROID_HOME/build-tools/35.0.0/lib/apksigner.jar" "$RUNNER_TEMP/signing-tools/"
+          cp "$ANDROID_HOME/build-tools/35.0.0/zipalign" "$RUNNER_TEMP/signing-tools/"
+          cp -r "$ANDROID_HOME/build-tools/35.0.0/lib64/." "$RUNNER_TEMP/signing-tools/lib64/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Prisma-Next-Part-0
+          path: ${{ runner.temp }}/next-parts/candidate.part000
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Prisma-Next-Part-1
+          path: ${{ runner.temp }}/next-parts/candidate.part001
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Prisma-Next-Part-2
+          path: ${{ runner.temp }}/next-parts/candidate.part002
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Prisma-Next-Part-3
+          path: ${{ runner.temp }}/next-parts/candidate.part003
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Prisma-Next-Build-Evidence
+          path: |
+            ${{ runner.temp }}/next-parts/parts.json
+            ${{ runner.temp }}/prisma-next/PrismaPDF/build/candidate-evidence.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Prisma-Next-Signing-Tools
+          path: ${{ runner.temp }}/signing-tools/
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [26, 35]
+    env:
+      PRISMA_ENGINE_WORK: /tmp/prisma-next-integration
+      PRISMA_ENGINE_API: ${{ matrix.api }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Preparar pacote novo e SDK
+        run: |
+          python3 PrismaPDFNext/tools/prepare.py --output "$RUNNER_TEMP/prisma-next"
+          sudo chmod 666 /dev/kvm
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0' 'ndk;27.2.12479018' platform-tools emulator "system-images;android-${PRISMA_ENGINE_API};google_apis;x86_64"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+      - name: Compilar teste descartável da edição nova
+        run: |
+          cd "$RUNNER_TEMP/prisma-next"
+          bash PrismaPDF/engine/integration/build.sh
+      - name: Converter DOCX e testar cancelamento, fontes e biblioteca
+        timeout-minutes: 12
+        run: |
+          cd "$RUNNER_TEMP/prisma-next"
+          bash PrismaPDF/engine/integration/run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Prisma-Next-Integration-${{ matrix.api }}
+          path: /tmp/prisma-next-integration/evidence/
