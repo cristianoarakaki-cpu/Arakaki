@@ -1,0 +1,10 @@
+{
+  "packageName": "com.arakaki.prismapdf.next",
+  "versionName": "1.15.0",
+  "versionCode": 18,
+  "downloadAvailable": true,
+  "downloadUrl": "https://github.com/cristianoarakaki-cpu/Arakaki/releases/download/prisma-next-v1.15.0/Prisma-PDF.apk",
+  "sha256": "b66526977c763f7e76ddcf47e9741da9f46a6318358a54a4b5e7526cb903b20e",
+  "certificateSha256": "bcf0d8c1858e693e28741ad96013ad9f4a214f96fa97bf81cf79a5d5ad6c8924",
+  "notes": "Nova edição com assinatura independente. Word para PDF offline, seleção de páginas, miniaturas, bloqueio de rede e de fontes ausentes. Pode coexistir com o Prisma antigo; biblioteca separada. ARM64, Android 8+ com WebView atualizado."
+}
