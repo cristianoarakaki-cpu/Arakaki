@@ -1,10 +1,10 @@
 {
   "packageName": "com.arakaki.prismapdf.next",
-  "versionName": "1.16.0",
-  "versionCode": 21,
+  "versionName": "1.16.1",
+  "versionCode": 22,
   "downloadAvailable": true,
-  "downloadUrl": "https://github.com/cristianoarakaki-cpu/Arakaki/releases/download/prisma-next-v1.16.0/Prisma-PDF.apk",
-  "sha256": "c6a6be3004b66c654ccf457f202b6bb2c07a5cd02233cde68c58b6a1981c3413",
+  "downloadUrl": "https://github.com/cristianoarakaki-cpu/Arakaki/releases/download/prisma-next-v1.16.1/Prisma-PDF.apk",
+  "sha256": "bba29d946def025b7cd81bbd58904f7ec5dea89f32a2e40fad83b4846b86452b",
   "certificateSha256": "bcf0d8c1858e693e28741ad96013ad9f4a214f96fa97bf81cf79a5d5ad6c8924",
-  "notes": "Excel para PDF offline com miniaturas, ampliação e seleção de páginas, usando a mesma lógica do Word. Exportação única ou individual, biblioteca e processamento local preservados. XLSX, respeitando áreas de impressão e paginação da pasta."
+  "notes": "Correção Excel: planilhas vinculadas a outros arquivos podem ser convertidas offline usando os valores salvos. O original permanece intacto; vínculos externos não são acessados nem atualizados."
 }
