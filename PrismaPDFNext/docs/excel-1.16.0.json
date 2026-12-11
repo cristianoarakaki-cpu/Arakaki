@@ -1,0 +1,263 @@
+{
+  "packageName": "com.arakaki.prismapdf.next",
+  "versionName": "1.16.0",
+  "versionCode": 21,
+  "downloadAvailable": true,
+  "downloadUrl": "https://github.com/cristianoarakaki-cpu/Arakaki/releases/download/prisma-next-v1.16.0/Prisma-PDF.apk",
+  "sha256": "c6a6be3004b66c654ccf457f202b6bb2c07a5cd02233cde68c58b6a1981c3413",
+  "certificateSha256": "bcf0d8c1858e693e28741ad96013ad9f4a214f96fa97bf81cf79a5d5ad6c8924",
+  "notes": "Excel para PDF offline com miniaturas, ampliação e seleção de páginas, usando a mesma lógica do Word. Exportação única ou individual, biblioteca e processamento local preservados. XLSX, respeitando áreas de impressão e paginação da pasta.",
+  "sourceCommit": "34fd123fa29e9634cf6be5721bb9eb772052b0c5",
+  "buildRun": 48789062852,
+  "browserRegressionRun": 48788113792,
+  "publicationRun": 48790189091,
+  "unsignedCandidate": {
+    "packageName": "com.arakaki.prismapdf.next",
+    "versionCode": 21,
+    "versionName": "1.16.0",
+    "minSdk": 26,
+    "sha256": "fce0df270df70c4a514c473e42b577985e9213a5a6e5e90680587615eb771d59",
+    "size": 95735085,
+    "zip_integrity": true,
+    "modified_assets_match": true,
+    "unsigned": true,
+    "installable_update": false,
+    "abi": "arm64-v8a",
+    "engine_files_verified": 100,
+    "applicationLabel": "Prisma PDF",
+    "private_docx_process": true,
+    "debuggable": false,
+    "updater_size_limit_satisfied": true,
+    "engine_licenses_included": true
+  },
+  "publicDownloadVerified": true,
+  "signatureVerified": true,
+  "oldStableTree": "6cff9f175cc27d568be10ebcb8a5505662d8d623",
+  "intakeCases": [
+    {
+      "test": "valid",
+      "passed": true,
+      "accepted": true
+    },
+    {
+      "test": "truncated",
+      "passed": true,
+      "accepted": false
+    },
+    {
+      "test": "fake",
+      "passed": true,
+      "accepted": false
+    },
+    {
+      "test": "encrypted",
+      "passed": true,
+      "accepted": false
+    },
+    {
+      "test": "ole-password",
+      "passed": true,
+      "accepted": false
+    },
+    {
+      "test": "missing-parts",
+      "passed": true,
+      "accepted": false
+    },
+    {
+      "test": "traversal",
+      "passed": true,
+      "accepted": false
+    },
+    {
+      "test": "macros",
+      "passed": true,
+      "accepted": false
+    },
+    {
+      "test": "expanded-size",
+      "passed": true,
+      "accepted": false
+    },
+    {
+      "test": "trailing-garbage",
+      "passed": true,
+      "accepted": false
+    },
+    {
+      "test": "valid-over-25mb",
+      "passed": true,
+      "accepted": true
+    },
+    {
+      "test": "xlsx-valid",
+      "passed": true,
+      "accepted": true
+    },
+    {
+      "test": "xlsx-wrong-kind",
+      "passed": true,
+      "accepted": false
+    },
+    {
+      "test": "xlsx-truncated",
+      "passed": true,
+      "accepted": false
+    },
+    {
+      "test": "xlsx-encrypted",
+      "passed": true,
+      "accepted": false
+    },
+    {
+      "test": "xlsx-legacy-xls",
+      "passed": true,
+      "accepted": false
+    },
+    {
+      "test": "xlsx-macro",
+      "passed": true,
+      "accepted": false
+    },
+    {
+      "test": "xlsx-traversal",
+      "passed": true,
+      "accepted": false
+    }
+  ],
+  "android26": {
+    "success": true,
+    "scope": "Production native Word and Excel activity and network guard only; UI unverified on API26 image with WebView69",
+    "checks": {
+      "office_relationship_boundary_7_cases": true,
+      "word_production_native_activity": true,
+      "word_network_guard_verified": true,
+      "word_original_input_copy_removed": true,
+      "excel_production_native_activity": true,
+      "excel_network_guard_verified": true,
+      "excel_original_input_copy_removed": true
+    },
+    "temporary_jobs_removed": true,
+    "api": 26,
+    "abi": "x86_64"
+  },
+  "android35": {
+    "success": true,
+    "checks": {
+      "docx_over25mb_accepted": true,
+      "production_docx_bridge_conversion": true,
+      "offline_native_guard_required": true,
+      "first": true,
+      "last": true,
+      "all": true,
+      "specific": true,
+      "range": true,
+      "thumbnails": true,
+      "enlarge": true,
+      "individuals": true,
+      "library": true,
+      "five_interfaces": true,
+      "original_unchanged": true,
+      "missing_fonts_blocked": true,
+      "library_preserved_on_error": true,
+      "native_activity_cancel": true,
+      "conversion_after_cancel": true,
+      "pdf_over60mb_opened": true,
+      "native_pdf_import_over60mb": true,
+      "pdf_over60mb_library": true,
+      "native_export_over100mb": true,
+      "native_export_abort": true,
+      "excel_native_offline_conversion": true,
+      "excel_first": true,
+      "excel_last": true,
+      "excel_all": true,
+      "excel_formula_table": true,
+      "excel_chart": true,
+      "excel_embedded_image": true,
+      "excel_print_layout": true,
+      "excel_specific": true,
+      "excel_range": true,
+      "excel_thumbnails": true,
+      "excel_enlarge": true,
+      "excel_individuals": true,
+      "excel_library": true,
+      "excel_original_unchanged": true,
+      "office_relationship_boundary_7_cases": true,
+      "cache_refresh_preserves_library_and_settings": true
+    },
+    "temporary_jobs_removed": true,
+    "temporary_exports_removed": true,
+    "temporary_imports_removed": true,
+    "api": 35,
+    "abi": "x86_64"
+  },
+  "signedArm64ReleaseOnAndroid15": {
+    "success": true,
+    "checks": {
+      "docx_over25mb_accepted": true,
+      "production_docx_bridge_conversion": true,
+      "offline_native_guard_required": true,
+      "first": true,
+      "last": true,
+      "all": true,
+      "specific": true,
+      "range": true,
+      "thumbnails": true,
+      "enlarge": true,
+      "individuals": true,
+      "library": true,
+      "five_interfaces": true,
+      "original_unchanged": true,
+      "missing_fonts_blocked": true,
+      "library_preserved_on_error": true,
+      "native_activity_cancel": true,
+      "conversion_after_cancel": true,
+      "pdf_over60mb_opened": true,
+      "native_pdf_import_over60mb": true,
+      "pdf_over60mb_library": true,
+      "native_export_over100mb": true,
+      "native_export_abort": true,
+      "excel_native_offline_conversion": true,
+      "excel_first": true,
+      "excel_last": true,
+      "excel_all": true,
+      "excel_formula_table": true,
+      "excel_chart": true,
+      "excel_embedded_image": true,
+      "excel_print_layout": true,
+      "excel_specific": true,
+      "excel_range": true,
+      "excel_thumbnails": true,
+      "excel_enlarge": true,
+      "excel_individuals": true,
+      "excel_library": true,
+      "excel_original_unchanged": true,
+      "office_relationship_boundary_7_cases": true,
+      "cache_refresh_preserves_library_and_settings": true
+    },
+    "temporary_jobs_removed": true,
+    "temporary_exports_removed": true,
+    "temporary_imports_removed": true,
+    "api": 35,
+    "abi": "x86_64"
+  },
+  "auditItems": 30,
+  "correctedIssues": [
+    {
+      "problem": "OPC root-absolute paths incorrectly treated as external content",
+      "fix": "Resolve root-absolute and relative URI targets only to existing ZIP parts; reject external or missing content",
+      "retested": "7 native relationship boundary cases plus real Word/Calc conversions"
+    },
+    {
+      "problem": "Asynchronous enlargement test read a stale page counter",
+      "fix": "Wait for Excel reader, page number and rendering completion",
+      "retested": "Full native suite plus signed release APK"
+    }
+  ],
+  "limitations": [
+    "Synthetic XLSX fixture, not universal Microsoft Excel layout comparison",
+    "ARM64 release exercised via native translation on Android15 x86_64, not physical handset",
+    "API26 native conversion tested; UI unverified on emulator WebView69",
+    "XLSX only; macros, legacy XLS, encryption, external content and reported missing fonts are refused"
+  ]
+}
