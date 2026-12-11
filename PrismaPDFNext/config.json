@@ -1,10 +1,10 @@
 {
   "packageName": "com.arakaki.prismapdf.next",
   "applicationLabel": "Prisma PDF",
-  "versionName": "1.16.0",
-  "versionCode": 21,
+  "versionName": "1.16.1",
+  "versionCode": 22,
   "channelPath": "PrismaPDFNext/update.json",
   "tagPrefix": "prisma-next-v",
   "sourceBranch": "prisma-pdf-v1.15.0-docx",
-  "notes": "Excel para PDF offline com miniaturas, ampliação e seleção de páginas, usando a mesma lógica do Word. Exportação única ou individual, biblioteca e processamento local preservados. XLSX, respeitando áreas de impressão e paginação da pasta."
+  "notes": "Correção Excel: planilhas vinculadas a outros arquivos podem ser convertidas offline usando os valores salvos. O original permanece intacto; vínculos externos não são acessados nem atualizados."
 }

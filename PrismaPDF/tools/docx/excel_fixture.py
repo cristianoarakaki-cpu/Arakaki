@@ -37,3 +37,31 @@ def create(path):
    if name.endswith('.xml'):b=b.replace(b'Calibri',b'Liberation Serif').replace(b'Cambria',b'Liberation Serif')
    out.writestr(name,b)
 if __name__=='__main__':create(Path(sys.argv[1]))
+
+def linked(source,target,missing=False):
+ import xml.etree.ElementTree as E
+ ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main';rel='http://schemas.openxmlformats.org/package/2006/relationships';office='http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+ with zipfile.ZipFile(source) as z:parts={n:z.read(n) for n in z.namelist()}
+ root=E.fromstring(parts['xl/workbook.xml']);references=E.SubElement(root,'{'+ns+'}externalReferences');E.SubElement(references,'{'+ns+'}externalReference',{'{'+office+'}id':'external1'});parts['xl/workbook.xml']=E.tostring(root)
+ root=E.fromstring(parts['xl/_rels/workbook.xml.rels']);E.SubElement(root,'{'+rel+'}Relationship',{'Id':'external1','Type':office+'/externalLink','Target':'externalLinks/externalLink1.xml'});parts['xl/_rels/workbook.xml.rels']=E.tostring(root)
+ root=E.fromstring(parts['[Content_Types].xml']);E.SubElement(root,'{http://schemas.openxmlformats.org/package/2006/content-types}Override',{'PartName':'/xl/externalLinks/externalLink1.xml','ContentType':'application/vnd.openxmlformats-officedocument.spreadsheetml.externalLink+xml'});parts['[Content_Types].xml']=E.tostring(root)
+ parts['xl/externalLinks/externalLink1.xml']=f'<externalLink xmlns="{ns}" xmlns:r="{office}"><externalBook r:id="rId1"><sheetNames><sheetName val="Sheet1"/></sheetNames><sheetDataSet><sheetData sheetId="0"><row r="1"><cell r="B1" t="n"><v>77</v></cell></row></sheetData></sheetDataSet></externalBook></externalLink>'.encode()
+ parts['xl/externalLinks/_rels/externalLink1.xml.rels']=f'<Relationships xmlns="{rel}"><Relationship Id="rId1" Type="{office}/externalLinkPath" Target="..\\Escala antiga.xlsx" TargetMode="External"/></Relationships>'.encode()
+ for name in list(parts):
+  if not name.startswith('xl/worksheets/') or not name.endswith('.xml'):continue
+  root=E.fromstring(parts[name]);find=lambda p:root.find(p,{'s':ns})
+  for c in root.findall('.//s:c',{'s':ns}):
+   if c.find('{'+ns+'}f') is not None:
+    value=c.find('{'+ns+'}v')
+    if value is None:value=E.SubElement(c,'{'+ns+'}v')
+    value.text='30'
+  if name=='xl/worksheets/sheet1.xml':
+   row=find('s:sheetData/s:row[@r="7"]');assert row is not None
+   label=row.find('{'+ns+'}c[@r="A7"]');label.set('t','inlineStr');E.SubElement(E.SubElement(label,'{'+ns+'}is'),'{'+ns+'}t').text='LINK_RESULT'
+   c=row.find('{'+ns+'}c[@r="B7"]');E.SubElement(c,'{'+ns+'}f').text='[1]Sheet1!B1'
+   if not missing:E.SubElement(c,'{'+ns+'}v').text='77'
+  parts[name]=E.tostring(root)
+ with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED) as z:
+  for name,body in parts.items():z.writestr(name,body)
+if __name__=='__main__':
+ p=Path(sys.argv[1]);linked(p,p.with_name('linked.xlsx'));linked(p,p.with_name('linked-missing.xlsx'),True)

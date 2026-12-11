@@ -15,7 +15,7 @@
    for(;;){cancelled();if(Date.now()>deadline)throw Error('Tempo de conversão excedido.');state=JSON.parse(bridge.docxPoll(id));if(state.status==='ready')break;if(state.status==='error'||state.status==='cancelled')throw Error(state.error||'Conversão interrompida.');await delay(250);}
    if(!Number.isSafeInteger(state.size)||state.size<5)throw Error('PDF convertido inválido.');const pdf=new Uint8Array(state.size);
    for(let offset=0;offset<pdf.length;offset+=196608){cancelled();const encoded=bridge.docxRead(id,offset),chunk=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));if(chunk.length!==Math.min(196608,pdf.length-offset))throw Error('PDF convertido incompleto.');pdf.set(chunk,offset);await delay(0);}
-   if(String.fromCharCode(...pdf.subarray(0,5))!=='%PDF-')throw Error('PDF convertido inválido.');return{pdf};
+   if(String.fromCharCode(...pdf.subarray(0,5))!=='%PDF-')throw Error('PDF convertido inválido.');return{pdf,cachedValues:!!state.cachedValues};
   }finally{signal?.removeEventListener('abort',abort);if(id)bridge.docxClose(id);busy=false;}
  }};
 })();
