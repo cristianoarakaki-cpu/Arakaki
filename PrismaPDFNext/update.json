@@ -1,10 +1,10 @@
 {
   "packageName": "com.arakaki.prismapdf.next",
-  "versionName": "1.15.2",
-  "versionCode": 20,
+  "versionName": "1.16.0",
+  "versionCode": 21,
   "downloadAvailable": true,
-  "downloadUrl": "https://github.com/cristianoarakaki-cpu/Arakaki/releases/download/prisma-next-v1.15.2/Prisma-PDF.apk",
-  "sha256": "e8d2f97cbcf3e4e2ac82bf6bc1391c8634e4bdad99502e6500c0cbc42f00c147",
+  "downloadUrl": "https://github.com/cristianoarakaki-cpu/Arakaki/releases/download/prisma-next-v1.16.0/Prisma-PDF.apk",
+  "sha256": "c6a6be3004b66c654ccf457f202b6bb2c07a5cd02233cde68c58b6a1981c3413",
   "certificateSha256": "bcf0d8c1858e693e28741ad96013ad9f4a214f96fa97bf81cf79a5d5ad6c8924",
-  "notes": "Removidos os limites fixos de 25 MB e 60 MB para PDF e DOCX, incluindo biblioteca e conversão. Salvamento e compartilhamento em blocos. A capacidade de processamento depende da memória e do espaço disponíveis no aparelho."
+  "notes": "Excel para PDF offline com miniaturas, ampliação e seleção de páginas, usando a mesma lógica do Word. Exportação única ou individual, biblioteca e processamento local preservados. XLSX, respeitando áreas de impressão e paginação da pasta."
 }
