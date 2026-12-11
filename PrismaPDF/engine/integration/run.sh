@@ -41,8 +41,15 @@ echo "Android boot complete"
 timeout 15s adb shell input keyevent 82
 timeout 15s adb shell settings put global verifier_verify_adb_installs 0
 timeout 15s adb shell settings put global package_verifier_enable 0
-timeout 180s adb install --no-streaming -r "$WORK/app-test-only.apk"
+INSTALL_BEFORE=${PRISMA_PREVIOUS_APK:-$WORK/app-test-only.apk}
+timeout 180s adb install --no-streaming -r "$INSTALL_BEFORE"
 timeout 60s adb install --no-streaming -r "$WORK/instrumentation.apk"
+timeout 120s adb shell am instrument -w -e seedUpgrade true com.arakaki.prismapdf.test/.TestInstrumentation > "$WORK/evidence/upgrade-seed.txt" 2>&1
+python3 - "$WORK/evidence/upgrade-seed.txt" <<'PY_SEED'
+import pathlib,sys,json,re
+s=pathlib.Path(sys.argv[1]).read_text();rows=re.findall(r'\{"success":(?:true|false),[^\n]+',s);assert rows and json.loads(rows[-1])['success'],s
+PY_SEED
+timeout 180s adb install --no-streaming -r "$WORK/app-test-only.apk"
 timeout 420s adb shell am instrument -w com.arakaki.prismapdf.test/.TestInstrumentation > "$WORK/evidence/instrumentation.txt" 2>&1
 cat "$WORK/evidence/instrumentation.txt"
 timeout 20s adb exec-out run-as "$PACKAGE" cat files/integration.json > "$WORK/evidence/integration.json"

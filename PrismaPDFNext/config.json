@@ -1,10 +1,10 @@
 {
   "packageName": "com.arakaki.prismapdf.next",
   "applicationLabel": "Prisma PDF",
-  "versionName": "1.16.1",
-  "versionCode": 22,
+  "versionName": "1.16.2",
+  "versionCode": 23,
   "channelPath": "PrismaPDFNext/update.json",
   "tagPrefix": "prisma-next-v",
   "sourceBranch": "prisma-pdf-v1.15.0-docx",
-  "notes": "Correção Excel: planilhas vinculadas a outros arquivos podem ser convertidas offline usando os valores salvos. O original permanece intacto; vínculos externos não são acessados nem atualizados."
+  "notes": "Corrigido o erro symlink EEXIST nas conversões Word e Excel após atualizar o app. O motor recompõe o vínculo das bibliotecas sem apagar documentos, biblioteca ou configurações."
 }

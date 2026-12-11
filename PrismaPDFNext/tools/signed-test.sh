@@ -35,6 +35,11 @@ bt=pathlib.Path(os.environ['ANDROID_HOME'])/'build-tools/35.0.0';subprocess.run(
 import shutil;shutil.copyfile(w/'Prisma-PDF.apk',w/'app-test-only.apk')
 run=pathlib.Path(os.environ['RUNNER_TEMP'])/'prisma-next-test/PrismaPDF/engine/integration/run.sh';text=run.read_text();text=text[:text.index('timeout 20s adb exec-out run-as')];(w/'run-signed.sh').write_text(text)
 PY
+python3 - "$WORK" <<'PY_PREVIOUS'
+import pathlib,sys,json,subprocess,re,os
+w=pathlib.Path(sys.argv[1]);proof=json.loads((w/'previous-release.json').read_text());bt=pathlib.Path(os.environ['ANDROID_HOME'])/'build-tools/35.0.0';apk=w/'previous/Prisma-PDF.apk';signature=subprocess.check_output([str(bt/'apksigner'),'verify','--print-certs',str(apk)],text=True);assert set(re.findall(r'certificate SHA-256 digest:\s*([a-f0-9]+)',signature))=={proof['certificateSha256']};(w/'evidence').mkdir(exist_ok=True);(w/'evidence/upgrade-source.json').write_text(json.dumps(proof,indent=2)+'\n')
+PY_PREVIOUS
+export PRISMA_PREVIOUS_APK="$WORK/previous/Prisma-PDF.apk"
 export PRISMA_ENGINE_WORK="$WORK"
 export PRISMA_ENGINE_API=35
 bash "$WORK/run-signed.sh"
