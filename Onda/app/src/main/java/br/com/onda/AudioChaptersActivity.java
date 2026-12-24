@@ -67,7 +67,7 @@ public class AudioChaptersActivity extends Activity {
     @Override public void onCreate(Bundle state){super.onCreate(state);LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);Ui.background(root);root.setOnApplyWindowInsetsListener((v,i)->{root.setPadding(Ui.dp(this,16),Ui.dp(this,8)+i.getSystemWindowInsetTop(),Ui.dp(this,16),Ui.dp(this,8)+i.getSystemWindowInsetBottom());return i;});setContentView(root);LinearLayout header=new LinearLayout(this);header.setGravity(Gravity.CENTER_VERTICAL);Button back=Ui.button(this,"‹",v->finish());back.setContentDescription("Voltar das faixas da coletânea");header.addView(back,new LinearLayout.LayoutParams(Ui.dp(this,48),-2));header.addView(Ui.text(this,"Faixas da coletânea",20,Ui.TEXT),new LinearLayout.LayoutParams(0,-2,1));root.addView(header);title=Ui.text(this,"Escolha um arquivo de áudio na biblioteca.",16,Ui.CYAN);root.addView(title);Button info=Ui.button(this,"?",v->new AlertDialog.Builder(this).setTitle("Faixas da coletânea").setMessage("A análise procura pausas no áudio, sem reconhecer nomes de músicas. Em Detecção, escolha Conservadora, Equilibrada ou Sensível. Os modos Equilibrada e Sensível consideram o volume do próprio arquivo e confirmam a retomada do som para reduzir cortes em estalos. Mixes contínuos e trechos muito curtos podem não ser separados. As divisões são aproximadas.\n\nToque numa faixa para ouvir a partir dela; toque em ⋮ para editar nomes, início e fim, salvar um MP3 ou remover uma divisão. Você também pode adicionar divisões manualmente. Use ⇩ no topo para marcar e salvar várias faixas em MP3, em uma subpasta de Onda/Áudios. Ao editar, a repetição do trecho é desativada; escolha a faixa novamente depois. Para repetir só a selecionada, volte ao tocador e ative ↻ 1. Desligar a repetição libera o restante da coletânea. As marcações não alteram o áudio original. A exportação cria um novo MP3 somente quando solicitada. A reprodução é pausada durante a análise. Ela continua ao minimizar o Onda ou apagar a tela. Acompanhe e cancele pela notificação ou pelo botão Cancelar análise. As divisões anteriores são mantidas se você cancelar. Não reinicia sozinha se o Android encerrar o processo.").setPositiveButton("Entendi",null).show());info.setContentDescription("Como analisar uma coletânea");header.addView(info,new LinearLayout.LayoutParams(Ui.dp(this,48),-2));batch=Ui.button(this,"⇩",v->{if(data!=null&&!busy&&!loading&&same())ChapterBatchExportActivity.open(this,owner,fingerprint,title.getText().toString(),data.duration);});batch.setContentDescription("Selecionar várias faixas para MP3");batch.setTooltipText("Salvar várias faixas em MP3");header.addView(batch,new LinearLayout.LayoutParams(Ui.dp(this,48),-2));TextView help=Ui.text(this,"Divisões aproximadas. Para músicas emendadas, experimente Detecção → Sem pausas.",13,Ui.MUTED);root.addView(help);LinearLayout exports=new LinearLayout(this);
 exports.addView(Ui.button(this,"Montar MP3 único",v->openMix()),new LinearLayout.LayoutParams(0,-2,1));
 exports.addView(Ui.button(this,"Compartilhar faixas",v->shareChapters(-1)),new LinearLayout.LayoutParams(0,-2,1));
-root.addView(exports);root.addView(Ui.button(this,"Faixas favoritas",v->startActivity(new Intent(this,ClipPlaylistActivity.class).putExtra("chapter_favorites",true))));status=Ui.text(this,"Conectando ao tocador…",14,Ui.TEXT);status.setContentDescription("Estado da análise de coletânea");root.addView(status);progress=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);progress.setMax(100);progress.setVisibility(View.GONE);root.addView(progress,new LinearLayout.LayoutParams(-1,Ui.dp(this,16)));analyze=Ui.button(this,"Analisar pausas no arquivo",v->{if(busy)cancel();else scan();});analyze.setContentDescription("Analisar pausas na coletânea");analyze.setEnabled(false);Ui.primary(analyze);root.addView(analyze);detection=Ui.button(this,"",v->detectionDialog=ChapterDetection.show(this,this::controls));root.addView(detection);LinearLayout actions=new LinearLayout(this);add=Ui.button(this,"Adicionar faixa",v->addChapter());whole=Ui.button(this,"Arquivo inteiro",v->clearSelection());actions.addView(add,new LinearLayout.LayoutParams(0,-2,1));actions.addView(whole,new LinearLayout.LayoutParams(0,-2,1));root.addView(actions);rows=new ArrayAdapter<String>(this,android.R.layout.simple_list_item_1,new ArrayList<>()){@Override public View getView(int position,View reusable,ViewGroup parent){LinearLayout row=new LinearLayout(AudioChaptersActivity.this);row.setGravity(Gravity.CENTER_VERTICAL);boolean playing=position==playingChapter;TextView view=Ui.text(AudioChaptersActivity.this,playing?"▶ Tocando agora\n"+getItem(position):getItem(position),15,playing?Ui.CYAN:Ui.TEXT);view.setPadding(Ui.dp(AudioChaptersActivity.this,12),Ui.dp(AudioChaptersActivity.this,10),Ui.dp(AudioChaptersActivity.this,8),Ui.dp(AudioChaptersActivity.this,10));view.setMinHeight(Ui.dp(AudioChaptersActivity.this,64));row.addView(view,new LinearLayout.LayoutParams(0,-2,1));boolean starred=owner!=null&&fingerprint!=null&&ChapterFavorites.find(chapterFavorites,owner,fingerprint,data.chapters.get(position).start,chapterEnd(position))>=0;
+root.addView(exports);root.addView(Ui.button(this,"Revisar cortes",v->reviewCuts()));root.addView(Ui.button(this,"Faixas favoritas",v->startActivity(new Intent(this,ClipPlaylistActivity.class).putExtra("chapter_favorites",true))));status=Ui.text(this,"Conectando ao tocador…",14,Ui.TEXT);status.setContentDescription("Estado da análise de coletânea");root.addView(status);progress=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);progress.setMax(100);progress.setVisibility(View.GONE);root.addView(progress,new LinearLayout.LayoutParams(-1,Ui.dp(this,16)));analyze=Ui.button(this,"Analisar pausas no arquivo",v->{if(busy)cancel();else scan();});analyze.setContentDescription("Analisar pausas na coletânea");analyze.setEnabled(false);Ui.primary(analyze);root.addView(analyze);detection=Ui.button(this,"",v->detectionDialog=ChapterDetection.show(this,this::controls));root.addView(detection);LinearLayout actions=new LinearLayout(this);add=Ui.button(this,"Adicionar faixa",v->addChapter());whole=Ui.button(this,"Arquivo inteiro",v->clearSelection());actions.addView(add,new LinearLayout.LayoutParams(0,-2,1));actions.addView(whole,new LinearLayout.LayoutParams(0,-2,1));root.addView(actions);rows=new ArrayAdapter<String>(this,android.R.layout.simple_list_item_1,new ArrayList<>()){@Override public View getView(int position,View reusable,ViewGroup parent){LinearLayout row=new LinearLayout(AudioChaptersActivity.this);row.setGravity(Gravity.CENTER_VERTICAL);boolean playing=position==playingChapter;TextView view=Ui.text(AudioChaptersActivity.this,playing?"▶ Tocando agora\n"+getItem(position):getItem(position),15,playing?Ui.CYAN:Ui.TEXT);view.setPadding(Ui.dp(AudioChaptersActivity.this,12),Ui.dp(AudioChaptersActivity.this,10),Ui.dp(AudioChaptersActivity.this,8),Ui.dp(AudioChaptersActivity.this,10));view.setMinHeight(Ui.dp(AudioChaptersActivity.this,64));row.addView(view,new LinearLayout.LayoutParams(0,-2,1));boolean starred=owner!=null&&fingerprint!=null&&ChapterFavorites.find(chapterFavorites,owner,fingerprint,data.chapters.get(position).start,chapterEnd(position))>=0;
 Button heart=Ui.button(AudioChaptersActivity.this,starred?"♥":"♡",v->favoriteChapter(position));
 heart.setFocusable(false);
 heart.setContentDescription(starred?"Remover faixa dos favoritos":"Favoritar faixa");
@@ -158,6 +158,119 @@ Button menu=Ui.button(AudioChaptersActivity.this,"⋮",v->edit(position));menu.s
             try{AudioChapterStore.Data edited=ChapterEdits.add(base,ChapterEdits.parse(start.getText().toString()),name.getText().toString());saveEdited(source,edited);dialog.dismiss();}catch(IllegalArgumentException ex){error.setText(ex.getMessage());}
         }));dialog.show();
     }
+    private AlertDialog reviewDialog;
+    private androidx.media3.exoplayer.ExoPlayer reviewPlayer;
+
+    private void stopCutPreview(){
+        if(reviewPlayer!=null){
+            reviewPlayer.release();
+            reviewPlayer=null;
+        }
+    }
+
+    private void reviewCuts(){
+        if(data==null||data.chapters.size()<2||busy||loading||!same()){
+            Toast.makeText(this,"Abra uma coletânea com pelo menos uma divisão.",Toast.LENGTH_SHORT).show();
+            return;
+        }
+        AudioChapterStore.Data original=data;
+        Uri source=owner;
+        class Review {
+            AudioChapterStore.Data draft=original;
+            int index=1;
+            final LinearLayout body=new LinearLayout(AudioChaptersActivity.this);
+            final TextView title=Ui.text(AudioChaptersActivity.this,"",16,Ui.TEXT);
+            final EditText position;
+            final TextView feedback=Ui.text(AudioChaptersActivity.this,"",14,Ui.MUTED);
+            Button preview, keep, adjust, merge, back;
+
+            Review(){
+                body.setOrientation(LinearLayout.VERTICAL);
+                body.setPadding(Ui.dp(AudioChaptersActivity.this,16),0,Ui.dp(AudioChaptersActivity.this,16),0);
+                body.addView(title);
+                position=field(body,"Horário da divisão", "");
+                preview=Ui.button(AudioChaptersActivity.this,"Ouvir antes e depois",v->listen());
+                body.addView(preview);
+                adjust=Ui.button(AudioChaptersActivity.this,"Ajustar corte",v->apply());
+                body.addView(adjust);
+                merge=Ui.button(AudioChaptersActivity.this,"Unir à faixa anterior",v->{
+                    draft=ChapterEdits.remove(draft,index);
+                    refresh();
+                });
+                body.addView(merge);
+                keep=Ui.button(AudioChaptersActivity.this,"Manter e avançar",v->{index++;refresh();});
+                body.addView(keep);
+                back=Ui.button(AudioChaptersActivity.this,"Voltar ao corte anterior",v->{index--;refresh();});
+                body.addView(back);
+                body.addView(feedback);
+                refresh();
+            }
+
+            void refresh(){
+                stopCutPreview();
+                feedback.setText("");
+                boolean hasCut=index<draft.chapters.size();
+                title.setText(hasCut?"Divisão "+index+" de "+(draft.chapters.size()-1)+" • "
+                        +AudioChapterStore.label(draft,index):"Revisão concluída. Salve para aplicar as alterações.");
+                position.setText(hasCut?ChapterEdits.format(draft.chapters.get(index).start):"");
+                position.setEnabled(hasCut);
+                preview.setEnabled(hasCut);
+                adjust.setEnabled(hasCut);
+                merge.setEnabled(hasCut);
+                keep.setEnabled(hasCut);
+                back.setEnabled(index>1);
+            }
+
+            AudioChapterStore.Data adjusted(){
+                long end=index+1<draft.chapters.size()?draft.chapters.get(index+1).start:draft.duration;
+                return ChapterEdits.update(draft,index,draft.chapters.get(index).title,
+                        ChapterEdits.parse(position.getText().toString()),end);
+            }
+
+            void apply(){
+                try{
+                    draft=adjusted();
+                    refresh();
+                    feedback.setText("Horário ajustado. Ouça o corte ou avance.");
+                }catch(IllegalArgumentException error){feedback.setText(error.getMessage());}
+            }
+
+            void listen(){
+                if(data!=original||!same()){
+                    feedback.setText("A coletânea mudou. Abra a revisão novamente.");
+                    return;
+                }
+                try{
+                    long cut=adjusted().chapters.get(index).start;
+                    stopCutPreview();
+                    player.pause();
+                    reviewPlayer=new androidx.media3.exoplayer.ExoPlayer.Builder(AudioChaptersActivity.this)
+                            .setAudioAttributes(new AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).build(),true).build();
+                    reviewPlayer.addListener(new Player.Listener(){
+                        @Override public void onPlayerError(PlaybackException error){
+                            feedback.setText("Não foi possível tocar a prévia deste arquivo.");
+                        }
+                    });
+                    reviewPlayer.setMediaItem(ClipPlaylistActivity.item(source,Math.max(0,cut-5000),
+                            Math.min(draft.duration,cut+5000)));
+                    reviewPlayer.prepare();
+                    reviewPlayer.play();
+                }catch(IllegalArgumentException error){feedback.setText(error.getMessage());}
+            }
+        }
+        Review review=new Review();
+        ScrollView scroll=new ScrollView(this);
+        scroll.addView(review.body);
+        reviewDialog=new AlertDialog.Builder(this).setTitle("Revisor de coletâneas").setView(scroll)
+                .setPositiveButton("Salvar alterações",(d,w)->{
+                    stopCutPreview();
+                    if(data==original&&same()&&!busy&&!loading&&review.draft!=original)saveEdited(source,review.draft);
+                    else if(data!=original||!same())Toast.makeText(this,"A coletânea mudou. Abra a revisão novamente.",Toast.LENGTH_SHORT).show();
+                }).setNegativeButton("Cancelar",null).create();
+        reviewDialog.setOnDismissListener(d->stopCutPreview());
+        reviewDialog.show();
+    }
+
     private void edit(int index){
         if(busy||loading||data==null||index<0||index>=data.chapters.size()||!same())return;
         AudioChapterStore.Data previous=data;Uri source=owner;
@@ -182,6 +295,6 @@ Button menu=Ui.button(AudioChaptersActivity.this,"⋮",v->edit(position));menu.s
     static String time(long ms){long seconds=Math.max(0,ms/1000);return seconds>=3600?String.format(Locale.ROOT,"%d:%02d:%02d",seconds/3600,seconds/60%60,seconds%60):String.format(Locale.ROOT,"%d:%02d",seconds/60,seconds%60);}
     @Override protected void onStart(){super.onStart();try{chapterFavorites=ChapterFavorites.read(this);rows.notifyDataSetChanged();}catch(org.json.JSONException ignored){}started=true;ChapterScanService.listen(scanListener);if(player!=null)bind();}
     @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);if(started&&player!=null)bind();}
-    @Override protected void onStop(){started=false;refreshPlayingChapter();ChapterScanService.unlisten(scanListener);if(detectionDialog!=null)detectionDialog.dismiss();if(optionsDialog!=null)optionsDialog.dismiss();if(editDialog!=null)editDialog.dismiss();cancelWork();controls();super.onStop();}
+    @Override protected void onStop(){started=false;if(reviewDialog!=null)reviewDialog.dismiss();stopCutPreview();refreshPlayingChapter();ChapterScanService.unlisten(scanListener);if(detectionDialog!=null)detectionDialog.dismiss();if(optionsDialog!=null)optionsDialog.dismiss();if(editDialog!=null)editDialog.dismiss();cancelWork();controls();super.onStop();}
     @Override protected void onDestroy(){sharing.close();cancelWork();main.removeCallbacksAndMessages(null);worker.shutdownNow();if(connection!=null)MediaController.releaseFuture(connection);super.onDestroy();}
 }
