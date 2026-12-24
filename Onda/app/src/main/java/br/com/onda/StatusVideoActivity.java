@@ -29,7 +29,7 @@ import java.util.concurrent.Executors;
 
 @UnstableApi
 public final class StatusVideoActivity extends Activity {
-    private static final int[] SECONDS = {30, 15, 60};
+    private static final int[] SECONDS = {30, 15, 60, 0};
     private final ExecutorService inspection = Executors.newSingleThreadExecutor();
     private Uri source;
     private File folder;
@@ -43,6 +43,7 @@ public final class StatusVideoActivity extends Activity {
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         source = getIntent().getData();
+        preset = getIntent().getBooleanExtra("convert_full", false) ? 3 : 0;
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         Ui.background(root);
@@ -53,7 +54,7 @@ public final class StatusVideoActivity extends Activity {
         });
         setContentView(root);
         root.addView(Ui.button(this, "Voltar", view -> finish()));
-        root.addView(Ui.text(this, "Dividir vídeo para Status", 22, Ui.TEXT));
+        root.addView(Ui.text(this, "Converter ou dividir vídeo", 22, Ui.TEXT));
         mode = Ui.button(this, label(), view -> chooseMode());
         root.addView(mode);
         status = Ui.text(this, "Conferindo vídeo…", 14, Ui.TEXT);
@@ -74,12 +75,13 @@ public final class StatusVideoActivity extends Activity {
     }
 
     private String label() {
+        if (preset == 3) return "Vídeo inteiro • MP4 H.264";
         return preset == 0 ? "WhatsApp Status • 30 segundos" : "Duração • " + SECONDS[preset] + " segundos";
     }
 
     private void chooseMode() {
         new AlertDialog.Builder(this).setTitle("Duração de cada parte")
-                .setSingleChoiceItems(new String[]{"WhatsApp Status • 30 s", "15 segundos", "60 segundos"}, preset,
+                .setSingleChoiceItems(new String[]{"WhatsApp Status • 30 s", "15 segundos", "60 segundos", "Vídeo inteiro em MP4"}, preset,
                     (dialog, index) -> {
                         preset = index;
                         mode.setText(label());
@@ -107,14 +109,14 @@ public final class StatusVideoActivity extends Activity {
             duration = result;
             start.setEnabled(duration > 0);
             mode.setEnabled(duration > 0);
-            status.setText(duration > 0 ? "Gere partes em MP4 e envie uma de cada vez para Meu status."
+            status.setText(duration > 0 ? "Escolha o vídeo inteiro em MP4 ou partes para compartilhar."
                     : "Não foi possível ler este vídeo.");
         });
     }
 
     private void generate() {
         if (duration <= 0) return;
-        long interval = SECONDS[preset] * 1000L;
+        long interval = preset == 3 ? duration : SECONDS[preset] * 1000L;
         long count = 1 + (duration - 1) / interval;
         if (count > Integer.MAX_VALUE) {
             status.setText("O vídeo é longo demais para esta duração.");
@@ -141,10 +143,14 @@ public final class StatusVideoActivity extends Activity {
         export(interval);
     }
 
+    private String outputName() {
+        return preset == 3 ? "Video-convertido.mp4" : String.format(Locale.ROOT, "Status-%03d.mp4", part + 1);
+    }
+
     private void export(long interval) {
         long from = part * interval;
         long to = Math.min(duration, from + interval);
-        File target = new File(folder, String.format(Locale.ROOT, "Status-%03d.mp4", part + 1));
+        File target = new File(folder, outputName());
         try {
             DownloadStorage.check(folder, 0);
             MediaItem media = new MediaItem.Builder().setUri(source).setClippingConfiguration(
@@ -156,8 +162,8 @@ public final class StatusVideoActivity extends Activity {
                             active = null;
                             int number = ++part;
                             clips.addView(Ui.button(StatusVideoActivity.this,
-                                    "Compartilhar parte " + number + " de " + total, view -> share(target)));
-                            if (number == total) finishExport(total + " partes prontas. Envie na ordem.");
+                                    preset == 3 ? "Compartilhar MP4 convertido" : "Compartilhar parte " + number + " de " + total, view -> share(target)));
+                            if (number == total) finishExport(preset == 3 ? "Vídeo convertido. Compartilhe o MP4." : total + " partes prontas. Envie na ordem.");
                             else {
                                 File batch = folder;
                                 clips.post(() -> {
@@ -187,7 +193,7 @@ public final class StatusVideoActivity extends Activity {
         if (active != null) {
             active.cancel();
             active = null;
-            new File(folder, String.format(Locale.ROOT, "Status-%03d.mp4", part + 1)).delete();
+            new File(folder, outputName()).delete();
         }
         finishExport("Processo cancelado. As partes concluídas estão disponíveis.");
     }
@@ -204,7 +210,7 @@ public final class StatusVideoActivity extends Activity {
             Intent intent = new Intent(Intent.ACTION_SEND).setType("video/mp4").putExtra(Intent.EXTRA_STREAM, file)
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             intent.setClipData(ClipData.newRawUri("Parte do vídeo", file));
-            startActivity(Intent.createChooser(intent, "Enviar parte para o WhatsApp"));
+            startActivity(Intent.createChooser(intent, preset == 3 ? "Compartilhar MP4" : "Enviar parte para o WhatsApp"));
         } catch (RuntimeException error) {
             status.setText("Não foi possível compartilhar esta parte. Gere o arquivo novamente.");
         }

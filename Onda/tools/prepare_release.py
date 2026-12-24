@@ -31,9 +31,9 @@ manifest = {
 (output / 'onda-player-update.json').write_text(json.dumps(manifest, indent=2) + '\n')
 shutil.copyfile(root / 'tools/recover_legacy_backup.py', output / 'Recuperar-backup-Onda.py')
 shutil.copyfile(root / 'tools/RECUPERAR-BACKUP-LEIA-ME.txt', output / 'RECUPERAR-BACKUP-LEIA-ME.txt')
-(output / 'notes.md').write_text(f"""Onda {version_name} — Divisões em coletâneas sem pausas
+(output / 'notes.md').write_text(f"""Onda {version_name} — Conversão de vídeo e diagnóstico de links
 
-Na tela Faixas da coletânea, escolha Detecção → Sem pausas e reanalise. O Onda considera mudanças persistentes no som para sugerir divisões mesmo quando duas músicas emendam. Confira os limites antes de exportar ou compartilhar.
+No menu do vídeo, escolha Converter vídeo para MP4. A saída usa H.264 e áudio AAC, quando disponível. O diagnóstico de downloads identifica domínios bloqueados e redirecionamentos para endereços locais ou reservados.
 
 Pacote e assinatura permanentes do Onda preservados; atualize sem desinstalar. Recursos anteriores mantidos. Licenças: aplicativo GPLv3+; llama.cpp e Whisper.cpp MIT; NewPipe GPLv3+; LAME GPLv2+; LibVLC LGPL2.1+; PDFBox Android Apache2.0. Fontes acompanham a release; demais avisos no app. Sem garantia. Pacote `{package_name}`, código {version_code}.
 """)
