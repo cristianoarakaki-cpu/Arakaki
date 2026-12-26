@@ -31,9 +31,9 @@ manifest = {
 (output / 'onda-player-update.json').write_text(json.dumps(manifest, indent=2) + '\n')
 shutil.copyfile(root / 'tools/recover_legacy_backup.py', output / 'Recuperar-backup-Onda.py')
 shutil.copyfile(root / 'tools/RECUPERAR-BACKUP-LEIA-ME.txt', output / 'RECUPERAR-BACKUP-LEIA-ME.txt')
-(output / 'notes.md').write_text(f"""Onda {version_name} — Busca no conteúdo aberto
+(output / 'notes.md').write_text(f"""Onda {version_name} — Compatibilidade de links públicos
 
-No menu da música, do vídeo ou do PDF, selecione Buscar neste conteúdo. Use os resultados do índice local para saltar ao horário ou à página. Em Material, escolha um PDF já analisado.
+O Onda aceita links com fragmentos de navegação e reconhece mais declarações de áudio e vídeo em páginas públicas. A validação dos endereços continua ativa.
 
 Pacote e assinatura permanentes do Onda preservados; atualize sem desinstalar. Recursos anteriores mantidos. Licenças: aplicativo GPLv3+; llama.cpp e Whisper.cpp MIT; NewPipe GPLv3+; LAME GPLv2+; LibVLC LGPL2.1+; PDFBox Android Apache2.0. Fontes acompanham a release; demais avisos no app. Sem garantia. Pacote `{package_name}`, código {version_code}.
 """)
